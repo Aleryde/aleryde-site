@@ -24,6 +24,15 @@
     ['Deezer', 'https://www.deezer.com/en/artist/6869641'],
     ['Mixcloud', 'https://www.mixcloud.com/aleryde1/']
   ];
+  // simplified one-colour marks, drawn in the site's cyan (24×24)
+  var LOGOS = {
+    'YouTube': '<path fill="currentColor" d="M4.5 4.5h15A3.5 3.5 0 0 1 23 8v8a3.5 3.5 0 0 1-3.5 3.5h-15A3.5 3.5 0 0 1 1 16V8a3.5 3.5 0 0 1 3.500-3.500zM9.5 8.200v7.600l6.600-3.800z" fill-rule="evenodd"/>',
+    'SoundCloud': '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M1.700 14v3M4.200 11.500V18M6.700 12V18M9.200 9V18"/><path fill="currentColor" d="M11 7.200c.8-.5 1.7-.7 2.600-.7 2.9 0 5.200 2.1 5.600 4.900.4-.2.900-.3 1.400-.3a3.450 3.450 0 0 1 0 6.900H11z"/>',
+    'Apple Music': '<path fill="currentColor" fill-rule="evenodd" d="M6 1.500h12A4.500 4.500 0 0 1 22.500 6v12a4.500 4.500 0 0 1-4.500 4.500H6A4.500 4.500 0 0 1 1.500 18V6A4.500 4.500 0 0 1 6 1.500zM17 5.200 9.200 6.800v8.100a2.600 2.600 0 1 0 1.5 2.3v-7.100l4.8-1v4.3a2.600 2.600 0 1 0 1.500 2.300z"/>',
+    'Spotify': '<circle cx="12" cy="12" r="11" fill="currentColor"/><path fill="none" stroke="var(--void)" stroke-linecap="round" stroke-width="2" d="M5.800 8.600c4.300-1.200 8.900-.8 12.400 1.300"/><path fill="none" stroke="var(--void)" stroke-linecap="round" stroke-width="1.700" d="M6.600 12.100c3.500-.9 7.200-.5 10.2 1.200"/><path fill="none" stroke="var(--void)" stroke-linecap="round" stroke-width="1.400" d="M7.300 15.300c2.8-.6 5.600-.3 8 1"/>',
+    'Deezer': '<path fill="currentColor" d="M1 17h4.500v2.5H1zM6.800 17h4.500v2.5H6.8zM6.800 13.500h4.500V16H6.8zM12.700 17h4.500v2.5h-4.500zM12.700 13.500h4.500V16h-4.500zM12.700 10h4.500v2.5h-4.500zM18.500 17H23v2.5h-4.500zM18.500 13.500H23V16h-4.5zM18.500 10H23v2.5h-4.5zM18.500 6.500H23V9h-4.5z"/>',
+    'Mixcloud': '<path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" d="M13 17H5.500a3.800 3.800 0 0 1-.4-7.6 5.600 5.600 0 0 1 10.700.2A3.700 3.700 0 0 1 15.500 17M18.500 9.500c1.3 2.200 1.3 5 0 7.200M21.500 8c2 3.100 2 7 0 10.200"/>'
+  };
   var PREVIEW_URL = ''; // private link to the upcoming release: the card stays hidden until set
   var state = null;
   var apiPromise = null;
@@ -50,7 +59,6 @@
     return apiPromise;
   }
 
-  var ORDER = [['A', 'Original track'], ['R', 'Remixes'], ['H', 'collaboration']];
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
   var PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>';
   var PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 5l-9 7 9 7z"/></svg>';
@@ -65,9 +73,20 @@
     unmount();
     var t = TEXT[lang] || TEXT.it;
     var all = window.ALERYDE_TRACKS || [];
-    // one queue, in the order the groups are shown
-    var queue = [];
-    ORDER.forEach(function (g) { all.forEach(function (x) { if (x.g === g[0]) queue.push(x); }); });
+    var releases = window.ALERYDE_RELEASES || [];
+    function belongs(x, r) {
+      if (r.ids) return r.ids.indexOf(x.id) >= 0;
+      if (r.prefix) return x.id.indexOf(r.prefix) === 0 && x.g === (r.samples ? 'E' : 'A');
+      return x.c === r.code;
+    }
+    // one queue, in the order shown: releases, singles, then the samples
+    var queue = [], releaseAt = [];
+    function add(list, key) { list.forEach(function (x) { if (queue.indexOf(x) < 0) { releaseAt[queue.length] = key; queue.push(x); } }); }
+    var mine = all.filter(function (x) { return x.g === 'A' || x.g === 'R' || x.g === 'H' || x.g === 'E'; });
+    releases.forEach(function (r) { if (!r.samples) add(mine.filter(function (x) { return belongs(x, r); }), r.key); });
+    var singles = mine.filter(function (x) { return x.g !== 'E' && queue.indexOf(x) < 0; });
+    add(singles, '');
+    releases.forEach(function (r) { if (r.samples) add(mine.filter(function (x) { return belongs(x, r); }), r.key); });
     var s = state = { player: null, started: false, index: 0, cards: [] };
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var audio = new Audio(); audio.preload = 'none'; s.audio = audio;
@@ -86,28 +105,71 @@
     var prev = button('ap-step', t.prev, PREV), pp = button('ap-step ap-pp', t.pp, PLAY), next = button('ap-step', t.next, NEXT);
     bar.appendChild(prev); bar.appendChild(pp); bar.appendChild(next);
 
-    var groups = el('div', 'ap-groups');
-    ORDER.forEach(function (g) {
-      var inGroup = queue.filter(function (x) { return x.g === g[0]; });
-      if (!inGroup.length) return;
-      var section = el('section', 'ap-group');
-      section.appendChild(el('h3', 'ap-head', g[1]));
-      var grid = el('ol', 'ap-pads');
-      inGroup.forEach(function (track) {
-        var i = queue.indexOf(track);
-        var li = el('li');
-        var b = el('button', 'ap-card'); b.type = 'button';
-        b.title = track.y ? track.t + ' · ' + track.y : track.t;
-        b.appendChild(el('span', 'ap-card-title', track.t));
-        b.addEventListener('click', function () { select(i, true); });
-        li.appendChild(b); grid.appendChild(li);
-        s.cards[i] = b;
+    var covers = {}, panels = {}, openKey = null;
+    function pad(track, grid) {
+      var i = queue.indexOf(track);
+      var li = el('li');
+      var b = el('button', 'ap-card'); b.type = 'button';
+      b.title = track.k ? track.t + ' (' + track.k + ')' : track.t;
+      b.appendChild(el('span', 'ap-card-title', track.t));
+      if (track.k) b.appendChild(el('span', 'ap-kind', '(' + track.k + ')'));
+      // a second press on the pad of the sounding track pauses it, a third resumes
+      b.addEventListener('click', function () {
+        var deckOnly = s.mixer && s.mixer.busy() && audio.paused;
+        if (s.started && s.index === i && s.loadedId === track.id && !deckOnly) toggle(); else select(i, true);
       });
-      section.appendChild(grid); groups.appendChild(section);
-    });
+      li.appendChild(b); grid.appendChild(li);
+      s.cards[i] = b;
+    }
+    // a cover opens the list of its tracks under its row
+    function showRelease(key) {
+      openKey = key;
+      Object.keys(panels).forEach(function (k) {
+        panels[k].hidden = k !== key;
+        covers[k].setAttribute('aria-expanded', k === key ? 'true' : 'false');
+      });
+    }
+    function coverSet(title, list, featured) {
+      var section = el('section', 'ap-group');
+      section.appendChild(el('h3', 'ap-head', title));
+      var grid = el('ul', 'ap-covers' + (featured ? ' has-featured' : ''));
+      list.forEach(function (r) {
+        var tracks = queue.filter(function (x, i) { return releaseAt[i] === r.key; });
+        if (!tracks.length) return;
+        var item = el('li', 'ap-cover-item');
+        var key = el('button', 'ap-cover'); key.type = 'button'; key.title = r.title;
+        key.setAttribute('aria-label', r.title);
+        var img = el('img'); img.src = 'covers/' + r.key + '.jpg'; img.alt = ''; img.width = 480; img.height = 480; img.loading = 'lazy';
+        key.appendChild(img);
+        key.addEventListener('click', function () { showRelease(openKey === r.key ? null : r.key); });
+        item.appendChild(key); grid.appendChild(item);
+        var panel = el('li', 'ap-panel');
+        panel.appendChild(el('h4', 'ap-rel', r.title));
+        var pads = el('ol', 'ap-pads');
+        tracks.forEach(function (track) { pad(track, pads); });
+        panel.appendChild(pads); grid.appendChild(panel);
+        covers[r.key] = key; panels[r.key] = panel;
+      });
+      section.appendChild(grid);
+      return section;
+    }
+
+    var groups = el('div', 'ap-groups');
+    groups.appendChild(coverSet('Release', releases.filter(function (r) { return !r.samples; }), false));
+    if (singles.length) {
+      var rest = el('section', 'ap-group');
+      rest.appendChild(el('h3', 'ap-head', 'Over Senses'));
+      var list = el('ol', 'ap-pads');
+      singles.forEach(function (track) { pad(track, list); });
+      rest.appendChild(list); groups.appendChild(rest);
+    }
+    var samples = el('div', 'ap-samples');
+    samples.appendChild(coverSet('Audio Elements · Atmo_spheres', releases.filter(function (r) { return r.samples; }), false));
+    showRelease(releaseAt[0]);
 
     var work = el('div', 'ap-work');
     work.appendChild(groups);
+    work.appendChild(samples);
     if (window.alerydeMixer) {
       s.mixer = window.alerydeMixer.create(lang, {
         current: function () {
@@ -115,6 +177,7 @@
           return { track: track, time: audio.currentTime, playing: !audio.paused && !!track && s.loadedId === track.id };
         },
         takeOver: function () { audio.pause(); },
+        club: function () { return queue.filter(function (x) { return x.a && (window.ALERYDE_CLUB || []).indexOf(x.id) >= 0; }); },
         changed: function () { markDecks(); }
       });
       work.appendChild(s.mixer.el);
@@ -126,7 +189,11 @@
       also.appendChild(soon);
     }
     LINKS.forEach(function (l) {
-      var a = el('a', 'ap-link', l[0]); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      var a = el('a', 'ap-link ap-portal'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      // the name is set to exactly the width of the mark above it (marks span x 1–23 of 24)
+      a.setAttribute('aria-label', l[0]);
+      a.innerHTML = '<svg class="ap-mark" viewBox="0 0 24 24" aria-hidden="true">' + LOGOS[l[0]] + '</svg>' +
+        '<svg class="ap-name" aria-hidden="true"><text x="1.375" y="80%" textLength="30.25" lengthAdjust="spacingAndGlyphs">' + l[0] + '</text></svg>';
       also.appendChild(a);
     });
 
@@ -156,7 +223,11 @@
         b.classList.toggle('is-on', on);
         if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       });
-      nowTitle.textContent = track ? track.t + (track.y ? ' · ' + track.y : '') : '';
+      var key = releaseAt[s.index];
+      Object.keys(covers).forEach(function (k) { covers[k].classList.toggle('is-on', k === key); });
+      if (key && openKey !== null) showRelease(key);
+      nowTitle.textContent = track ? track.t : '';
+      if (track && track.k) nowTitle.appendChild(el('span', 'ap-kind', '(' + track.k + ')'));
     }
 
     function stopAudio() {

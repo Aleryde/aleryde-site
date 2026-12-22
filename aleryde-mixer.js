@@ -1,12 +1,14 @@
 // Two decks, A and B, laid out like a DJ console: load the selected track,
-// play, sync, loop 4/8/16 bars, volume, three-band EQ and a crossfader.
+// play, sync to the master tempo, loop 4/8/16 bars or the whole track, volume,
+// three-band EQ, a crossfader and an auto mix of the Club Intruder set.
 // Tempo comes from aleryde-bpm.js; bars are counted in 4/4.
 (function () {
   var TEXT = {
-    it: { title: 'Mixer', load: 'Load', sync: 'Sync', empty: 'scegli un pad, poi Load', loading: 'carico…', no: 'brano non disponibile per il mixer', play: 'Play', stop: 'Pausa', bars: ' battute in loop', vol: 'Volume', x: 'Crossfader', hi: 'Alti', mid: 'Medi', low: 'Bassi' },
-    en: { title: 'Mixer', load: 'Load', sync: 'Sync', empty: 'pick a pad, then Load', loading: 'loading…', no: 'track not available in the mixer', play: 'Play', stop: 'Pause', bars: '-bar loop', vol: 'Volume', x: 'Crossfader', hi: 'High', mid: 'Mid', low: 'Low' }
+    it: { title: 'Crea la tua sequenza', auto: 'Auto Mix', master: 'Master BPM', down: 'Master più lento', up: 'Master più veloce', all: 'Loop di tutta la traccia', load: 'Load', sync: 'Sync', empty: 'scegli un pad, poi Load', loading: 'carico…', no: 'brano non disponibile per il mixer', play: 'Play', stop: 'Pausa', bars: ' battute in loop', vol: 'Volume', x: 'Crossfader', hi: 'Alti', mid: 'Medi', low: 'Bassi' },
+    en: { title: 'Make your sequence', auto: 'Auto Mix', master: 'Master BPM', down: 'Master tempo down', up: 'Master tempo up', all: 'Loop the whole track', load: 'Load', sync: 'Sync', empty: 'pick a pad, then Load', loading: 'loading…', no: 'track not available in the mixer', play: 'Play', stop: 'Pause', bars: '-bar loop', vol: 'Volume', x: 'Crossfader', hi: 'High', mid: 'Mid', low: 'Low' }
   };
-  var BARS = [4, 8, 16];
+  var BARS = [4, 8, 16, 0]; // 0 loops the whole track
+  var MIX_BARS = 8;         // length of an auto mix transition
   var EQ = [['hi', 'highshelf', 4000], ['mid', 'peaking', 1000], ['low', 'lowshelf', 200]];
 
   function el(tag, cls, text) {
@@ -28,13 +30,18 @@
   function tempo(id) { return (window.ALERYDE_BPM || {})[id]; }
   function wrap(value, size) { return ((value % size) + size) % size; }
 
-  // host.current() -> {track, time, playing}; host.takeOver(); host.changed()
+  // host.current() -> {track, time, playing}; host.takeOver(); host.changed(); host.club() -> tracks
   function create(lang, host) {
     var t = TEXT[lang] || TEXT.it;
     var ctx = null, buffers = {}, dead = false, cross = 0.5;
+    var master = 122, masterSet = false, auto = null;
     var root = el('section', 'mx');
     var head = el('div', 'mx-top');
-    head.appendChild(el('h3', 'ap-head', t.title));
+    root.appendChild(el('h3', 'mx-cta', t.title));
+    var autoKey = button('mx-key mx-auto', t.auto);
+    autoKey.setAttribute('aria-pressed', 'false');
+    autoKey.addEventListener('click', function () { wake(); if (auto) stopAuto(); else startAuto(); draw(); });
+    head.appendChild(autoKey);
     var eqToggle = button('mx-key mx-eqbtn', 'EQ');
     eqToggle.setAttribute('aria-pressed', 'false');
     eqToggle.addEventListener('click', function () {
@@ -43,6 +50,16 @@
     });
     head.appendChild(eqToggle);
     root.appendChild(head);
+    var tempoRow = el('div', 'mx-master');
+    var less = button('mx-key', '−', t.down), more = button('mx-key', '+', t.up);
+    var clock = slider('mx-range', t.master, 70, 150, master);
+    clock.step = '0.1';
+    var readout = el('output', 'mx-bpm', master.toFixed(1));
+    less.addEventListener('click', function () { setMaster(master - 1, true); });
+    more.addEventListener('click', function () { setMaster(master + 1, true); });
+    clock.addEventListener('input', function () { setMaster(Number(clock.value), true); });
+    [el('span', 'mx-label', t.master), less, clock, more, readout].forEach(function (n) { tempoRow.appendChild(n); });
+    head.insertBefore(tempoRow, eqToggle);
     var row = el('div', 'mx-decks');
     root.appendChild(row);
 
@@ -51,7 +68,7 @@
 
     var fader = el('div', 'mx-cross');
     var x = slider('mx-range', t.x, 0, 1, 0.5);
-    x.addEventListener('input', function () { cross = Number(x.value); decks.forEach(level); });
+    x.addEventListener('input', function () { stopAuto(); setCross(Number(x.value)); });
     fader.appendChild(el('span', 'mx-name', 'A')); fader.appendChild(x); fader.appendChild(el('span', 'mx-name', 'B'));
     root.appendChild(fader);
 
@@ -75,22 +92,22 @@
     function makeDeck(name) {
       var deck = { name: name, track: null, buffer: null, source: null, loop: null, rate: 1, sync: false, pos: 0, at: 0, volume: 0.9, eq: { hi: 0, mid: 0, low: 0 }, nodes: null, request: 0, loading: false, message: '' };
       var box = el('div', 'mx-deck');
-      var title = el('div', 'mx-title'), info = el('div', 'mx-info');
+      var title = el('div', 'mx-title'), kind = el('div', 'mx-kind'), info = el('div', 'mx-info');
       var top = el('div', 'mx-head');
       top.appendChild(el('span', 'mx-name', name)); top.appendChild(title);
       var keys = el('div', 'mx-keys'), loops = el('div', 'mx-keys');
       var loadKey = button('mx-key', t.load, name + ': ' + t.load), playKey = button('mx-key', '▶', name + ': ' + t.play), syncKey = button('mx-key', t.sync, name + ': ' + t.sync);
-      loadKey.addEventListener('click', function () { load(deck); });
+      loadKey.addEventListener('click', function () { stopAuto(); load(deck); });
       playKey.addEventListener('click', function () {
-        wake();
+        wake(); stopAuto();
         if (deck.source) pause(deck); else play(deck);
         draw();
       });
       syncKey.addEventListener('click', function () { wake(); toggleSync(deck); draw(); });
       [loadKey, playKey, syncKey].forEach(function (b) { keys.appendChild(b); });
       var barKeys = BARS.map(function (n) {
-        var b = button('mx-key', String(n), name + ': ' + n + t.bars);
-        b.addEventListener('click', function () { setLoop(deck, n); draw(); });
+        var b = button('mx-key', n ? String(n) : '∞', name + ': ' + (n ? n + t.bars : t.all));
+        b.addEventListener('click', function () { stopAuto(); setLoop(deck, n); draw(); });
         loops.appendChild(b);
         return b;
       });
@@ -107,16 +124,19 @@
       var v = slider('mx-range', name + ': ' + t.vol, 0, 1, deck.volume);
       v.addEventListener('input', function () { deck.volume = Number(v.value); level(deck); });
       volume.appendChild(v);
-      [top, info, keys, loops, eq, volume].forEach(function (n) { box.appendChild(n); });
+      [top, kind, info, keys, loops, eq, volume].forEach(function (n) { box.appendChild(n); });
       row.appendChild(box);
 
       deck.draw = function () {
         var track = deck.track;
         title.textContent = track ? track.t : '—';
+        kind.textContent = track && track.k ? '(' + track.k + ')' : '';
         var text = deck.message || (deck.loading ? t.loading : '');
         if (!text && !track) text = t.empty;
+        var bpm = track && tempo(track.id);
+        if (!text && !bpm) text = '— BPM';
         if (!text) {
-          var bpm = tempo(track.id), shift = Math.round((deck.rate - 1) * 1000) / 10;
+          var shift = Math.round((deck.rate - 1) * 1000) / 10;
           text = (bpm[2] ? '' : '≈') + (bpm[0] * deck.rate).toFixed(1) + ' BPM' + (shift ? ' (' + (shift > 0 ? '+' : '') + shift + '%)' : '');
         }
         info.textContent = text;
@@ -125,16 +145,24 @@
         syncKey.classList.toggle('is-on', deck.sync); syncKey.setAttribute('aria-pressed', deck.sync ? 'true' : 'false');
         barKeys.forEach(function (b, i) {
           var on = !!deck.loop && deck.loop.bars === BARS[i];
+          b.disabled = !deck.buffer || (!on && !fits(deck, BARS[i]));
           b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        playKey.disabled = syncKey.disabled = !deck.buffer;
-        barKeys.forEach(function (b) { b.disabled = !deck.buffer; });
+        playKey.disabled = !deck.buffer;
+        syncKey.disabled = !deck.buffer || !bpm;
         box.classList.toggle('is-playing', !!deck.source);
       };
       return deck;
     }
 
-    function draw() { decks.forEach(function (d) { d.draw(); }); }
+    function draw() {
+      decks.forEach(function (d) { d.draw(); });
+      // on a phone the mixer stays in view only once it is in use
+      root.classList.toggle('is-live', decks.some(function (d) { return !!d.track; }));
+      readout.textContent = master.toFixed(1);
+      clock.value = master;
+      autoKey.classList.toggle('is-on', !!auto); autoKey.setAttribute('aria-pressed', auto ? 'true' : 'false');
+    }
 
     // where the deck is in its track, in seconds
     function position(deck) {
@@ -165,7 +193,7 @@
       level(deck);
     }
 
-    function start(deck) {
+    function start(deck, when) {
       build(deck);
       var source = ctx.createBufferSource();
       source.buffer = deck.buffer;
@@ -176,7 +204,7 @@
         if (deck.source !== source) return;
         deck.source = null; deck.pos = 0; draw();
       };
-      deck.at = ctx.currentTime;
+      deck.at = Math.max(when || 0, ctx.currentTime);
       deck.source = source;
       source.start(deck.at, deck.pos);
     }
@@ -193,22 +221,44 @@
       if (!deck.buffer) return;
       // the player would otherwise sound over the decks
       if (host.current().playing) host.takeOver();
-      if (deck.sync) align(deck);
+      if (deck.sync) align(deck); else follow(deck);
       start(deck);
     }
 
-    // match the other deck's tempo, and its beat if it is running
-    function align(deck) {
-      var master = deck.other;
-      if (!master.track || !master.buffer) return;
-      var mine = tempo(deck.track.id), theirs = tempo(master.track.id);
-      var rate = theirs[0] * master.rate / mine[0];
+    // a synced deck plays at the master tempo, halved or doubled when that is closer
+    function rateFor(id) {
+      var rate = master / tempo(id)[0];
       while (rate > 1.5) rate /= 2;
       while (rate < 0.67) rate *= 2;
-      var at = position(deck), running = !!deck.source;
-      var beat = 60 / mine[0];
-      if (master.source) {
-        var phase = wrap((position(master) - theirs[1]) / (60 / theirs[0]), 1);
+      return rate;
+    }
+    // change speed without restarting the sound
+    function setRate(deck, rate) {
+      if (deck.source) {
+        deck.pos = position(deck); deck.at = ctx.currentTime;
+        deck.source.playbackRate.value = rate;
+      }
+      deck.rate = rate;
+    }
+    function setMaster(value, byHand) {
+      master = Math.min(150, Math.max(70, Math.round(value * 10) / 10));
+      if (byHand) masterSet = true;
+      decks.forEach(function (d) { if (d.sync && d.track && tempo(d.track.id)) setRate(d, rateFor(d.track.id)); });
+      draw();
+    }
+    // until somebody moves it, the master follows the deck that leads
+    function follow(deck) {
+      var info = deck.track && tempo(deck.track.id);
+      if (info && !masterSet && !deck.other.source) setMaster(info[0] * deck.rate, false);
+    }
+    // put a synced deck at master tempo and, if the other one is running, on its beat
+    function align(deck) {
+      var mine = tempo(deck.track.id), lead = deck.other;
+      if (!mine) return;
+      var rate = rateFor(deck.track.id), theirs = lead.source && tempo(lead.track.id);
+      var at = position(deck), running = !!deck.source, beat = 60 / mine[0];
+      if (theirs) {
+        var phase = wrap((position(lead) - theirs[1]) / (60 / theirs[0]), 1);
         var to = mine[1] + (Math.round((at - mine[1]) / beat - phase) + phase) * beat;
         if (to < 0) to += beat;
         if (deck.loop && to >= deck.loop.end) to -= deck.loop.end - deck.loop.start;
@@ -220,31 +270,130 @@
     }
     function toggleSync(deck) {
       if (deck.sync) { deck.sync = false; return; }
-      deck.sync = true; deck.other.sync = false;
+      deck.sync = true;
+      var lead = deck.other, info = lead.track && tempo(lead.track.id);
+      if (!masterSet && info && lead.source) setMaster(info[0] * lead.rate, false);
       if (deck.buffer) align(deck);
     }
 
+    // samples without a tempo of their own are cut in bars of the master tempo
+    function grid(deck) {
+      var info = tempo(deck.track.id);
+      return info ? { beat: 60 / info[0], first: info[1], timed: true } : { beat: 60 / master, first: 0, timed: false };
+    }
+    function fits(deck, bars) {
+      if (!deck.buffer) return false;
+      if (!bars) return true;
+      var g = grid(deck);
+      return g.first + bars * 4 * g.beat <= deck.buffer.duration;
+    }
     function setLoop(deck, bars) {
       if (!deck.buffer) return;
       var at = position(deck), running = !!deck.source, loop = null;
-      // pressing the lit length again lets the track run on
+      // pressing the lit key again lets the track run on
       if (!deck.loop || deck.loop.bars !== bars) {
-        var info = tempo(deck.track.id), beat = 60 / info[0], length = bars * 4 * beat;
-        var last = Math.floor((deck.buffer.duration - length - info[1]) / beat);
-        var from = deck.loop ? deck.loop.start : info[1] + Math.floor((at - info[1]) / beat + 0.25) * beat;
-        from = Math.max(info[1], Math.min(from, info[1] + last * beat));
-        loop = { bars: bars, start: from, end: from + length };
-        if (at >= loop.end || at < loop.start) at = loop.start;
+        if (!bars) loop = { bars: 0, start: 0, end: deck.buffer.duration };
+        else if (fits(deck, bars)) {
+          var g = grid(deck), length = bars * 4 * g.beat, from;
+          if (deck.loop && deck.loop.bars) from = deck.loop.start;
+          else from = g.timed ? g.first + Math.floor((at - g.first) / g.beat + 0.25) * g.beat : at;
+          var last = deck.buffer.duration - length;
+          if (from > last) from = g.timed ? g.first + Math.floor((last - g.first) / g.beat) * g.beat : last;
+          from = Math.max(g.first, from);
+          loop = { bars: bars, start: from, end: from + length };
+          if (at >= loop.end || at < loop.start) at = loop.start;
+        } else return;
       }
       halt(deck);
       deck.loop = loop; deck.pos = at;
       if (running) start(deck);
     }
 
-    function load(deck) {
-      var now = host.current(), track = now.track;
-      wake();
-      if (!track || !track.a || !tempo(track.id)) { deck.message = t.no; draw(); return; }
+    function setCross(value) {
+      cross = Math.min(1, Math.max(0, value));
+      x.value = cross;
+      decks.forEach(level);
+    }
+
+    // auto mix: Club Intruder tracks in random order, each one brought in on a
+    // bar of the one before and faded across over MIX_BARS
+    function pick() {
+      var pool = host.club().filter(function (track) { return tempo(track.id); });
+      var fresh = pool.filter(function (track) {
+        return auto.done.indexOf(track.id) < 0 && !decks.some(function (d) { return d.track && d.track.id === track.id; });
+      });
+      if (!fresh.length) { auto.done = []; fresh = pool; }
+      var track = fresh[Math.floor(Math.random() * fresh.length)];
+      if (track) auto.done.push(track.id);
+      return track;
+    }
+    function startAuto() {
+      var lead = decks.filter(function (d) { return d.source && tempo(d.track.id); })[0];
+      auto = { done: [], lead: lead || decks[0], fade: null, ready: false, timer: 0 };
+      var run = auto;
+      decks.forEach(function (d) { if (d.loop) setLoop(d, d.loop.bars); });
+      if (lead) {
+        if (!masterSet) setMaster(tempo(lead.track.id)[0] * lead.rate, false);
+        lead.sync = true; align(lead);
+        halt(lead.other);
+        setCross(lead.name === 'A' ? 0 : 1);
+        run.done.push(lead.track.id);
+        cue(run);
+      } else {
+        halt(decks[1]); setCross(0);
+        var first = pick();
+        if (!first) { stopAuto(); return; }
+        if (!masterSet) master = tempo(first.id)[0];
+        put(decks[0], first, function () {
+          if (auto !== run) return;
+          play(decks[0]); draw(); cue(run);
+        });
+      }
+      run.timer = setInterval(tick, 200);
+    }
+    function stopAuto() {
+      if (!auto) return;
+      clearInterval(auto.timer);
+      // a track still waiting for its bar must not come in later
+      var next = auto.fade && auto.lead.other;
+      if (next && next.source && ctx.currentTime < next.at) halt(next);
+      auto = null;
+      draw();
+    }
+    function cue(run) {
+      var next = run.lead.other, track = pick();
+      run.ready = false;
+      if (!track) { stopAuto(); return; }
+      put(next, track, function () { if (auto === run) { run.ready = true; draw(); } });
+    }
+    function tick() {
+      var lead = auto.lead, next = lead.other;
+      if (auto.fade) {
+        var done = Math.min(1, Math.max(0, (ctx.currentTime - auto.fade.from) / auto.fade.length));
+        setCross(lead.name === 'A' ? done : 1 - done);
+        if (done < 1) return;
+        halt(lead);
+        auto.lead = next; auto.fade = null;
+        cue(auto);
+        draw();
+        return;
+      }
+      if (!auto.ready) return;
+      var info = tempo(lead.track.id), bar = 240 / info[0];
+      var at = position(lead), left = lead.buffer.duration - at;
+      // start early enough to finish the fade before the preview runs out
+      if (lead.source && left > (MIX_BARS + 2) * bar) return;
+      next.sync = true;
+      next.rate = rateFor(next.track.id);
+      next.pos = tempo(next.track.id)[1];
+      var wait = lead.source ? (info[1] + Math.ceil((at - info[1]) / bar) * bar - at) / lead.rate : 0;
+      var from = ctx.currentTime + wait;
+      start(next, from);
+      auto.fade = { from: from, length: Math.max(1, Math.min(MIX_BARS * bar / lead.rate, left / lead.rate - wait - 0.5)) };
+      draw();
+    }
+
+    function put(deck, track, then) {
       var request = ++deck.request;
       halt(deck);
       deck.track = track; deck.buffer = null; deck.loop = null; deck.pos = 0; deck.rate = 1; deck.message = ''; deck.loading = true;
@@ -252,20 +401,29 @@
       fetchBuffer(track.id).then(function (buffer) {
         if (dead || request !== deck.request) return;
         deck.loading = false; deck.buffer = buffer;
-        // a track already sounding in the player carries straight on in the deck
-        var here = host.current(), carry = here.playing && here.track.id === track.id;
-        if (carry) deck.pos = Math.min(here.time, buffer.duration - 0.05);
-        if (deck.sync) align(deck);
-        if (carry) play(deck);
+        then();
         draw();
       }).catch(function () {
         if (request !== deck.request) return;
-        deck.loading = false; deck.track = null; deck.message = t.no; draw(); host.changed();
+        deck.loading = false; deck.track = null; deck.message = t.no; stopAuto(); draw(); host.changed();
+      });
+    }
+    function load(deck) {
+      var track = host.current().track;
+      wake();
+      if (!track || !track.a) { deck.message = t.no; draw(); return; }
+      put(deck, track, function () {
+        // a track already sounding in the player carries straight on in the deck
+        var here = host.current(), carry = here.playing && here.track.id === track.id;
+        if (carry) deck.pos = Math.min(here.time, deck.buffer.duration - 0.05);
+        if (deck.sync) align(deck);
+        if (carry) play(deck);
       });
     }
 
     function destroy() {
       dead = true;
+      stopAuto();
       decks.forEach(halt);
       if (ctx) ctx.close();
     }
