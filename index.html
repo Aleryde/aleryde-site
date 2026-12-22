@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="ALERYDE, The Metasymbol. Sound as frequency, geometry as form, technology as channel.">
+<script>document.documentElement.classList.add('js')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ALERYDE — The Metasymbol</title>
+<!-- social preview -->
+<link rel="canonical" href="https://aleryde.com/">
+<meta property="og:url" content="https://aleryde.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ALERYDE — The Metasymbol">
+<meta property="og:description" content="Sound as frequency, geometry as form, technology as channel.">
+<meta property="og:image" content="https://aleryde.com/aleryde-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: kept · genre: atmospheric · theme: brand · redesign: restyle
+ * paper: #050507 · accent: #5cd8ff · display: Michroma · body: IBM Plex Mono · hero: kept · nav: kept · footer: none · signature: kept (the Daimon)
+ * axes: dark/geometric-sans/cool · posture: kept · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the layout is kept at the owner's request */
+/* Hallmark · waive 29 · two soft washes behind the video, brand nebula · the cosmos is the owner's scene and the layout is kept */
+/* Hallmark · waive 81 · the .fog layers are atmosphere over real footage · not picture slots, a video already plays beneath them */
+/* Hallmark · waive 28b · both videos autoplay in the first viewport · a poster would flash before the Daimon sequence */
+:root{
+  --fs:1;
+  --void:#050507;
+  --nebula-a:#14305f;
+  --nebula-b:#1fd673;
+  --nebula-c:#6b2fb3;
+  --glow:#ffb347;
+  --color-paper:var(--void);
+  --color-paper-2:rgb(6 8 12 / .96);
+  --color-backdrop:rgb(2 3 5 / .92);
+  --color-control:rgb(5 5 7 / .72);
+  --color-ink:#eef1ef;
+  --color-ink-2:#cfe9f5;
+  --color-muted:#a9b3b9;
+  --color-rule:rgb(238 241 239 / .16);
+  --color-accent:#5cd8ff;
+  --color-accent-strong:#c3ecff;
+  --color-accent-rule:rgb(92 216 255 / .24);
+  --color-accent-fill:rgb(92 216 255 / .14);
+  --color-accent-glow:rgb(0 212 255 / .5);
+  --color-blue-glow:rgb(43 107 255 / .3);
+  --color-blue-rule:#2f6fb0;
+  --color-logo-a:#00d4ff;
+  --color-shade-1:rgb(2 3 6 / .65);
+  --color-shade-2:rgb(2 3 6 / .3);
+  --color-ray:rgb(255 255 255 / .035);
+  --color-star:#f3f6f4;
+  --color-focus:var(--color-accent);
+  --color-accent-ink:var(--void);
+  --font-display:'Michroma', Arial, sans-serif;
+  --font-body:'IBM Plex Mono', 'Courier New', monospace;
+  --text-xs:calc(.75rem * var(--fs));
+  --text-sm:calc(.8125rem * var(--fs));
+  --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px; --space-xl:40px;
+  --radius:4px;
+  --radius-pill:999px;
+  --dur-short:220ms;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--color-paper); height:100%; overflow-x:clip;}
+:focus-visible{outline:2px solid var(--color-focus); outline-offset:3px;}
+h2{text-wrap:balance;}
+html{scrollbar-color:var(--color-muted) var(--color-paper);}
+::selection{background:var(--color-accent); color:var(--color-accent-ink);}
+button:active{scale:.96;}
+body{
+  margin:0; color:var(--color-ink); font-family:var(--font-body);
+  padding-left:max(var(--space-md), env(safe-area-inset-left,0px));
+  padding-right:max(var(--space-md), env(safe-area-inset-right,0px));
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+}
+
+/* ---------- cosmic field (no particles: drifting fog + rays) ---------- */
+.cosmos{position:fixed; inset:0; z-index:0; background:var(--void); overflow:hidden;}
+.fog{position:absolute; border-radius:50%; filter:blur(90px); mix-blend-mode:screen; will-change:transform;}
+.fog.a{width:70vmax; height:70vmax; left:-20vmax; top:-18vmax; background:radial-gradient(circle, var(--nebula-a), transparent 65%); opacity:.38; animation:drift1 46s ease-in-out infinite;}
+.fog.b{width:60vmax; height:60vmax; right:-16vmax; bottom:-20vmax; background:radial-gradient(circle, var(--nebula-c), transparent 65%); opacity:.28; animation:drift2 54s ease-in-out infinite;}
+.fog.c{width:46vmax; height:46vmax; left:50%; top:38%; transform:translate(-50%,-50%); background:radial-gradient(circle, var(--nebula-b), transparent 68%); opacity:.08; animation:drift3 60s ease-in-out infinite;}
+/* darkens the middle of the scene — behind where the Daimon sits — so the
+   glow has something recessed to pop against, instead of competing haze. */
+.center-vignette{position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 55% 50% at 50% 42%, var(--color-shade-1) 0%, var(--color-shade-2) 32%, transparent 64%);}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6vmax,4vmax) scale(1.08)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5vmax,-6vmax) scale(1.1)}}
+@keyframes drift3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-46%,-54%) scale(1.15)}}
+
+.rays{position:absolute; inset:0; opacity:.5; background:
+  repeating-linear-gradient(100deg, var(--color-ray) 0 2px, transparent 2px 90px);
+  mask-image:radial-gradient(60% 70% at 50% 30%, var(--color-ink), transparent 75%);
+  animation:raysway 22s ease-in-out infinite;}
+@keyframes raysway{0%,100%{opacity:.35; transform:translateX(0)}50%{opacity:.6; transform:translateX(2%)}}
+
+
+/* ---------- plexus video backdrop (real footage, recolored) ---------- */
+.plexus-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  opacity:.6; mix-blend-mode:screen;}
+
+.stars{position:absolute; inset:0; opacity:.5;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 65% 15%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 80% 55%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 35% 70%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 90% 80%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 10% 85%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 55% 45%, var(--color-star), transparent);
+  background-repeat:no-repeat; animation:twinkle 7s ease-in-out infinite alternate;}
+@keyframes twinkle{0%{opacity:.25}100%{opacity:.6}}
+
+/* ---------- hero stage ---------- */
+.stage{position:relative; z-index:2; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10vh 0;}
+
+.relic{position:relative; width:min(94vw, 880px); aspect-ratio:16/9; margin:0 auto;}
+.video-stage{position:absolute; inset:0; transition:opacity .9s ease; opacity:1;}
+.video-stage.done{opacity:0;}
+/* drawn live at screen resolution: no video compression, no keying */
+.genesis-canvas{position:absolute; inset:0; width:100%; height:100%; display:block;
+  filter:drop-shadow(0 0 14px var(--color-accent-glow));}
+
+/* glyph-pos: pinned to the EXACT bbox the shape occupies in the source
+   video frame (re-measured on the recentered white-bg render: left
+   32.86%, top 27.59%, w 35.26%, h 36.48% of the 16:9 relic) — same
+   size, same spot, so the swap from video to still is a pixel match.
+   The glyph stays put — no drift to the wordmark anymore; it's the
+   wordmark that comes to it (positioned in JS off the glyph's real
+   bottom edge, see wordmark-pos below).
+   glyph: opacity reveal + the continuous float bob. */
+.glyph-pos{position:absolute; left:32.86%; top:27.59%; width:35.26%;}
+.glyph{display:block; width:100%;
+  filter:drop-shadow(0 0 22px var(--color-accent-glow)) drop-shadow(0 0 60px var(--color-blue-glow));
+  transition:opacity .9s ease;}
+.glyph{position:relative;}
+.glyph img{display:block; width:100%; position:relative;}
+.aura{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;
+  fill:none; stroke:var(--color-accent); stroke-width:16; stroke-linejoin:round; filter:blur(7px); opacity:0;}
+.glyph.in .aura{opacity:.6; transition:opacity 1.8s ease .7s;}
+.glyph img:first-of-type{transition:filter 1.8s ease .7s;}
+.glyph.in img:first-of-type{filter:brightness(.96);}
+/* plasma: clipped to the logo's outline, adds light so the facets stay readable */
+.plasma{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; mix-blend-mode:screen; opacity:0;
+  clip-path:polygon(.1% .3%, 40.5% 33%, 51.4% .2%, 62.7% 32.3%, 99.8% .3%, 51.9% 99.8%);}
+.glyph.in .plasma{opacity:.24; transition:opacity 1.8s ease .7s;}
+/* the facets and edges sit above the fluid, so it reads as flowing inside glass */
+.glyph .facets{position:absolute; inset:0; pointer-events:none; mix-blend-mode:soft-light; opacity:.9;}
+.edges{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;
+  fill:none; stroke:var(--color-ink, white); stroke-width:1.35; stroke-linejoin:round; opacity:0;
+  filter:drop-shadow(0 0 2px var(--color-accent)) drop-shadow(0 0 7px var(--color-accent));}
+.edges path{vector-effect:non-scaling-stroke; stroke-opacity:.85;}
+.edges .inner{stroke-opacity:.65;}
+/* front edges: layered strokes make a halo that renders the same in every browser */
+.edges .front .halo{stroke:var(--color-accent); stroke-width:11; stroke-opacity:.22;}
+.edges .front .glow{stroke:var(--color-accent); stroke-width:5; stroke-opacity:.55;}
+.edges .front .core{stroke-width:2; stroke-opacity:1;}
+.glyph.in .edges{opacity:.49; transition:opacity 1.8s ease .7s;}
+.js .glyph{opacity:0;}
+.js .glyph.in{opacity:1;}
+.glyph.floating{animation:float 7s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.012)}}
+
+/* wordmark-pos: top is set in JS from the glyph's REAL rendered bounding
+   box (getBoundingClientRect) — not a hand-calculated percentage — so it
+   tracks the Daimon's actual lowest pixel exactly, at every viewport size. */
+/* on the recentered video the Daimon's bbox center sits at ~50.5% of the
+   relic — essentially dead center — so only the wordmark's own "Y"
+   offset (64.3% of its width) needs correcting for. */
+.wordmark-pos{position:absolute; z-index:3; pointer-events:none; left:50%; top:0; width:min(70vw, 380px);
+  transform:translateX(calc(-50% - 0.143 * min(70vw, 380px) + 0.03 * min(70vw, 380px)));}
+.wordmark-wrap{margin-top:var(--space-xs); transition:opacity 1.4s ease .8s, transform 1.4s ease .8s;}
+.js .wordmark-wrap{opacity:0; transform:translateY(16px);}
+.js .wordmark-wrap.in{opacity:1; transform:translateY(0);}
+/* Once the geometric figure takes over, the wordmark + title dissolve
+   back down to a near-invisible trace rather than disappearing outright. */
+.js .wordmark-wrap.in.faded{opacity:0; transition:opacity 2.2s ease;}
+/* the source PNG is a white glyph on transparent — used here as a CSS
+   mask so a real cyan→electric-blue gradient fills the letterforms,
+   instead of a flat/white image. */
+.wordmark-img{width:100%; aspect-ratio:1400/198; display:block; margin:0 auto;
+  background:var(--color-logo-a);
+  -webkit-mask-image:url(aleryde-wordmark.png); mask-image:url(aleryde-wordmark.png);
+  -webkit-mask-size:100% 100%; mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  filter:drop-shadow(0 0 16px var(--color-accent-glow));}
+.baseline{display:none; font-family:var(--font-display); font-size:clamp(calc(13px * var(--fs)),2.6vw,calc(15px * var(--fs))); color:var(--color-muted); margin-top:var(--space-md);
+  transform:translateX(calc(0.143 * min(70vw, 380px))); min-height:1.2em;}
+.typing::after{content:''; display:inline-block; width:.5em; height:1em; margin-left:2px; vertical-align:-2px;
+  background:var(--color-muted); animation:caret .8s steps(1) infinite;}
+.topic-modal-body p.typing::after, .hi-gloss.typing::after{background:var(--color-accent); box-shadow:0 0 6px var(--color-accent-glow);}
+@keyframes caret{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+
+.lang-switch{position:fixed; top:calc(16px + env(safe-area-inset-top,0px)); right:max(16px, env(safe-area-inset-right,0px)); z-index:6;
+  display:flex; align-items:center; gap:var(--space-2xs); font-family:var(--font-display); font-size:calc(var(--text-sm) * .7);}
+.lang-btn{background:none; border:none; min-width:44px; min-height:44px; margin:0; cursor:pointer; color:var(--color-muted); font:inherit; transition:color .2s;}
+.lang-btn.active{color:var(--color-ink);}
+.lang-btn:hover{color:var(--glow);}
+.lang-sep{color:var(--color-rule);}
+
+
+/* ---------- geometric figure (inside the hero, behind the Daimon) ---------- */
+/* Sits inside .relic, centered on the Daimon's own center (~50.5% of the
+   relic, per the glyph-pos note above) — behind the glyph in DOM/paint
+   order, so it reads as appearing "from behind" the crystal. Fades in
+   as its own layer once the wordmark/title beat has finished. */
+.figure-layer{position:absolute; left:50.5%; top:50%; width:min(92vw, 520px);
+  /* the incircle sits at SVG y=220 of a 360-tall viewBox (61.1% down),
+     not at the layer's own center — shift the vertical anchor to that
+     point so the circle, not the empty space above it, lands on the
+     Daimon's center. */
+  transform:translate(-50%,-65.5%); aspect-ratio:400/360;
+  transition:opacity 1.8s var(--ease-out);}
+.js .figure-layer{opacity:0; pointer-events:none;}
+.js .figure-layer.in{opacity:1; pointer-events:auto;}
+.figure-layer svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
+.figure-tri{fill:none; stroke:var(--color-accent); stroke-width:1.4; opacity:.55;}
+.figure-incircle{fill:none; stroke:var(--color-blue-rule); stroke-width:1; opacity:.4;}
+.figure-node{position:absolute; min-width:44px; min-height:44px; transform:translate(-50%,-50%); background:none; border:none;
+  padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:var(--space-xs);
+  -webkit-tap-highlight-color:transparent;}
+.figure-node .node-handle{width:15px; height:15px; border-radius:50%; background:var(--color-accent-fill);
+  border:1.5px solid var(--color-accent); box-shadow:0 0 10px var(--color-accent-glow);
+  transition:transform var(--dur-short) var(--ease-out);}
+.figure-node .label{font-family:var(--font-display); font-size:calc(var(--text-xs) * .7);
+  color:var(--color-ink); white-space:nowrap; transition:color .25s ease;}
+.figure-node:hover .node-handle, .figure-node:focus-visible .node-handle{transform:scale(1.3); box-shadow:0 0 18px var(--color-accent-glow);}
+.figure-node:hover .label, .figure-node:focus-visible .label{color:var(--color-accent);}
+.figure-node.pos-top{flex-direction:column-reverse;}
+.figure-node{transform:translate(-50%,-8px);}
+.figure-node.pos-top{transform:translate(-50%,calc(-100% + 8px));}
+.figure-node:active{scale:.96;}
+.topic-modal-body{padding-top:var(--space-lg);}
+@media (max-width:40rem){
+  :root{--fs:1.44;}
+  .relic{width:113vw; margin-left:calc((100% - 113vw) / 2);}
+  .figure-layer{width:80%;}
+  .figure-node.pos-bl .label{transform:translateX(calc(93px - 14vw));}
+  .figure-node.pos-br .label{transform:translateX(calc(14vw - 89px));}
+}
+
+/* ---------- topic modal (opens on node click) ---------- */
+.topic-modal{position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .3s ease;}
+.topic-modal.open{opacity:1; pointer-events:auto;}
+.topic-modal-backdrop{position:absolute; inset:0; background:var(--void);}
+.topic-modal-panel{position:relative; z-index:1; width:100%; height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:calc(72px + env(safe-area-inset-top,0px)) clamp(22px,6vw,52px) calc(48px + env(safe-area-inset-bottom,0px));}
+.topic-modal-body{position:relative; max-width:640px; margin:0 auto;}
+.topic-close{position:absolute; z-index:2; top:calc(12px + env(safe-area-inset-top,0px)); right:max(12px, env(safe-area-inset-right,0px)); width:44px; height:44px; border:none; background:var(--void); border-radius:50%;
+  color:var(--color-muted); font-size:calc(24px * var(--fs)); line-height:1; cursor:pointer; transition:color .2s ease;}
+.topic-close:hover{color:var(--color-accent);}
+.topic-modal-body h2{font-family:var(--font-display); font-size:clamp(calc(19px * var(--fs)),3.2vw,calc(26px * var(--fs))); font-weight:400; margin:0 0 var(--space-lg); color:var(--color-ink);}
+.topic-modal-body h2:not(:first-child){margin-top:var(--space-xl);}
+.topic-modal-body p{position:relative; font-family:var(--font-body); font-size:clamp(calc(13.5px * var(--fs)),1.6vw,calc(15.5px * var(--fs))); line-height:1.8; color:var(--color-ink-2); margin:0 0 var(--space-md);}
+.topic-modal-body p:last-child{margin-bottom:0}
+.topic-modal-body strong{color:var(--color-accent); font-weight:500;}
+
+/* Human Interface track timeline */
+.hi-timeline{list-style:none; margin:var(--space-xl) 0 var(--space-lg); padding:0 0 0 var(--space-2xs);
+  border-left:1px solid var(--color-rule); display:flex; flex-direction:column; gap:var(--space-lg);}
+.hi-timeline li{position:relative; padding-left:var(--space-lg); opacity:0; transition:opacity .4s ease;}
+.hi-timeline li.revealed{opacity:1;}
+.hi-timeline li::before{content:attr(data-n); position:absolute; left:-13px; top:0;
+  width:24px; height:24px; border-radius:50%; background:var(--void); border:1px solid var(--nebula-b);
+  color:var(--nebula-b); font-family:var(--font-display); font-size:calc(11px * var(--fs));
+  display:flex; align-items:center; justify-content:center;}
+.hi-title{font-family:var(--font-display); font-size:calc(14px * var(--fs)); color:var(--color-ink);}
+.hi-gloss{position:relative; font-family:var(--font-body); font-size:var(--text-sm);
+  line-height:1.6; color:var(--color-ink-2); margin-top:var(--space-2xs);}
+
+/* Listen grid (embeds wired in later) */
+.listen-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:var(--space-md); margin-top:28px;}
+.listen-card{border:1px solid var(--color-rule); border-radius:var(--radius); padding:var(--space-lg) var(--space-md); text-align:center;}
+.listen-card .platform{font-family:var(--font-display); font-size:calc(13px * var(--fs)); color:var(--color-ink);}
+.listen-card .slot{margin-top:var(--space-sm); font-size:var(--text-xs); color:var(--color-muted); font-style:italic;}
+/* ---------- one player for every production ---------- */
+.audio-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:clamp(calc(18px * var(--fs)),3vw,calc(26px * var(--fs))); letter-spacing:.14em; color:var(--color-ink); line-height:1.3;}
+.audio-title span{display:block; margin-top:var(--space-2xs); font-family:var(--font-body); font-size:var(--text-xs); letter-spacing:.08em; text-transform:lowercase; color:var(--color-muted);}
+.hi-portrait{position:fixed; inset:0; z-index:0; pointer-events:none;}
+.hi-portrait canvas{display:block; transition:opacity 1.6s ease;}
+.hi-portrait.is-behind canvas{opacity:.2;}
+.hi-portrait ~ p{position:relative; z-index:1;}
+.hi-waiting p, .hi-waiting .more-btn{visibility:hidden;}
+.more-btn{position:relative; z-index:1; display:flex; align-items:center; gap:var(--space-sm); width:100%; min-height:56px; margin-top:var(--space-lg);
+  padding:0; background:none; border:none; cursor:pointer; color:var(--color-muted); font-family:var(--font-display); font-size:calc(clamp(calc(13.5px * var(--fs)),1.6vw,calc(15.5px * var(--fs))) * .8);
+  letter-spacing:.22em; text-transform:uppercase; transition:color .25s;}
+.more-btn::after{content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--color-accent),transparent); opacity:.45; transition:opacity .25s;}
+.more-btn::before{content:''; order:2; width:7px; height:7px; border:solid var(--color-accent); border-width:0 1px 1px 0; transform:rotate(45deg); transition:transform .25s;}
+.more-btn:hover, .more-btn:focus-visible{color:var(--color-ink);}
+.more-btn:hover::after, .more-btn:focus-visible::after{opacity:1;}
+.more-btn:hover::before{transform:translateY(3px) rotate(45deg);}
+/* hosting badge injected by the free plan: hidden on request */
+#nl-badge-frame{display:none !important;}
+.credit{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(20px + env(safe-area-inset-bottom,0px)); z-index:5; margin:0; text-align:center; white-space:nowrap;
+  font-family:var(--font-body); font-size:calc(8px * var(--fs)); line-height:1.15; letter-spacing:.06em; color:var(--color-muted); opacity:.75;}
+.credit a{color:inherit; text-decoration:underline; text-underline-offset:3px; transition:color .2s;}
+.credit a:hover, .credit a:focus-visible{color:var(--color-accent);}
+.contact{position:fixed; left:max(16px, env(safe-area-inset-left,0px)); top:calc(16px + env(safe-area-inset-top,0px)); z-index:6;
+  display:flex; align-items:center; min-height:44px; padding:0 12px 0 0;
+  font-family:var(--font-body); font-size:calc(10px * var(--fs)); line-height:1.5; letter-spacing:.06em; color:var(--color-muted); opacity:.75;}
+.contact[hidden]{display:none;}
+.contact:hover, .contact:focus-visible{color:var(--color-accent);}
+.ap{display:flex; flex-direction:column; gap:var(--space-md); margin-top:var(--space-md);}
+.ap-stage{position:relative; aspect-ratio:1/1; width:min(100%,400px,46vh); margin:0 auto;}
+.ap-viz{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; touch-action:manipulation;}
+/* YouTube fallback for a track without a preview file: small but visible */
+.ap-slot{position:absolute; right:0; bottom:0; width:min(44%,220px); aspect-ratio:16/9; overflow:hidden; background:#000; border:1px solid var(--color-accent-rule); border-radius:calc(var(--radius) / 2); display:none;}
+.ap-stage.is-video .ap-slot{display:block;}
+.ap-slot iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+.ap-fallback{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--color-accent); font-family:var(--font-display);}
+.ap-now-title{text-align:center; font-family:var(--font-display); font-size:clamp(calc(13px * var(--fs)),1.8vw,calc(16px * var(--fs))); color:var(--color-ink); line-height:1.4; min-height:1.4em; overflow-wrap:anywhere;}
+.ap-seek{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;}
+.ap-seek:focus-visible{position:static; width:100%; height:20px; opacity:1; accent-color:var(--color-accent);}
+.ap-bar{display:flex; align-items:center; justify-content:center; gap:var(--space-md);}
+.ap-step{flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--color-rule); background:var(--color-control); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; transition:border-color .25s, transform .2s;}
+.ap-step svg{width:18px; height:18px; fill:var(--color-muted); stroke:var(--color-muted); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;}
+.ap-step:hover{border-color:var(--color-accent);} .ap-step:hover svg{fill:var(--color-accent); stroke:var(--color-accent);}
+.ap-pp{width:58px; height:58px; background:var(--color-accent); border-color:var(--color-accent); box-shadow:0 0 24px var(--color-accent-glow);}
+.ap-pp svg, .ap-pp:hover svg{width:22px; height:22px; fill:var(--color-accent-ink); stroke:var(--color-accent-ink);}
+.ap-pp:hover{transform:scale(1.06);}
+.ap-groups{display:flex; flex-direction:column; gap:var(--space-md); min-width:0;}
+.ap-group{min-width:0;}
+.ap-head{margin:0 0 var(--space-xs); font-weight:400; font-family:var(--font-display); font-size:var(--text-sm); letter-spacing:.1em; color:var(--color-accent);}
+/* pads: height to width 2:8 */
+.ap-pads{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:4px;}
+.ap-pads li{min-width:0;}
+.ap-card{width:100%; aspect-ratio:8/2; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:0 4px; text-align:center; cursor:pointer;
+  background:linear-gradient(160deg, rgb(24 52 96 / .45), rgb(8 12 22 / .7)); border:1px solid var(--color-rule); border-radius:3px; color:var(--color-ink-2); font-family:var(--font-body); font-size:calc(8px * var(--fs)); line-height:1.15; transition:border-color .2s, color .2s;}
+.ap-card-title{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;}
+.ap-card:hover{border-color:var(--color-accent-rule); color:var(--color-ink);}
+.ap-card.is-on{border-color:var(--color-accent); background:var(--color-accent); color:var(--color-accent-ink); box-shadow:0 0 12px var(--color-accent-glow);}
+/* mixer: under the pads on a phone, beside them on a wide screen */
+.ap-card{position:relative;}
+.ap-card[data-deck]{border-color:var(--color-accent);}
+.ap-card[data-deck]::after{content:attr(data-deck); position:absolute; top:0; right:2px; font-family:var(--font-display); font-size:calc(7px * var(--fs)); color:var(--color-accent);}
+.ap-card.is-on[data-deck]::after{color:var(--color-accent-ink);}
+.ap-work{display:flex; flex-direction:column; gap:var(--space-md); min-width:0;}
+.mx{position:sticky; bottom:calc(-48px - env(safe-area-inset-bottom,0px)); z-index:1; max-height:70vh; overflow-y:auto; background:var(--void); border-top:1px solid var(--color-rule); padding:var(--space-2xs) 0 var(--space-xs);}
+.mx-top{display:flex; align-items:center; justify-content:space-between;}
+.mx .ap-head{margin:0;}
+.mx-eqbtn{width:48px;}
+.mx-decks{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-xs); margin-top:4px;}
+.mx-deck{min-width:0; border:1px solid var(--color-rule); border-radius:4px; padding:6px;}
+.mx-deck.is-playing{border-color:var(--color-accent-rule);}
+.mx-head{display:flex; gap:6px; align-items:baseline; white-space:nowrap; font-family:var(--font-body); font-size:calc(9px * var(--fs));}
+.mx-name{font-family:var(--font-display); color:var(--color-accent);}
+.mx-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--color-ink);}
+.mx-info{font-family:var(--font-body); font-size:calc(8px * var(--fs)); color:var(--color-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mx-keys{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; margin-top:4px;}
+.mx-key{height:30px; padding:0; cursor:pointer; background:var(--color-control); border:1px solid var(--color-rule); border-radius:3px; color:var(--color-ink-2); font-family:var(--font-display); font-size:calc(8px * var(--fs));}
+.mx-key.is-on{border-color:var(--color-accent); background:var(--color-accent); color:var(--color-accent-ink);}
+.mx-key:disabled{opacity:.35; cursor:default;}
+.mx-eq{display:none;}
+.mx.show-eq .mx-eq{display:block;}
+.mx-fader{display:flex; align-items:center; gap:6px; min-height:24px; font-family:var(--font-body); font-size:calc(7px * var(--fs)); color:var(--color-muted);}
+.mx-fader span{flex:none; width:4.5ch;}
+.mx-range{flex:1; min-width:0; width:100%; margin:0; accent-color:var(--color-accent);}
+.mx-cross{display:flex; align-items:center; gap:var(--space-xs); margin-top:var(--space-xs); font-size:calc(10px * var(--fs));}
+@media (min-width:56rem){
+  .topic-modal-body:has(#audioPlayer){max-width:1040px;}
+  .ap-work{display:grid; grid-template-columns:minmax(0,1fr) 380px; align-items:start;}
+  .mx{top:56px; bottom:auto; max-height:calc(100vh - 72px); border-top:0; border-left:1px solid var(--color-rule); padding:0 0 0 var(--space-md);}
+  .mx-eqbtn{display:none;}
+  .mx-eq{display:block;}
+}
+.ap-also{display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-xs) var(--space-md); padding-top:var(--space-xs);}
+.ap-link{font-family:var(--font-display); font-size:var(--text-xs); color:var(--color-ink); text-decoration:none; padding:var(--space-2xs) 0; border-bottom:1px solid var(--color-accent-rule); transition:color .2s, border-color .2s;}
+.ap-link:hover{color:var(--color-accent); border-color:var(--color-accent);}
+@media (prefers-reduced-motion:reduce){ .ap-pp:hover{transform:none;} }
+
+.modal-open{overflow:hidden;}
+</style>
+</head>
+<body>
+
+
+<div class="cosmos">
+  <video class="plexus-bg" autoplay muted loop playsinline src="aleryde-plexus-bg.mp4"></video>
+  <div class="fog a"></div>
+  <div class="fog b"></div>
+  <div class="fog c"></div>
+  <div class="stars"></div>
+  <div class="rays"></div>
+  <div class="center-vignette"></div>
+</div>
+<div class="lang-switch" id="langSwitch">
+  <button type="button" class="lang-btn" data-lang="en">EN</button>
+  <span class="lang-sep">/</span>
+  <button type="button" class="lang-btn" data-lang="it">IT</button>
+</div>
+
+<div class="stage">
+  <div class="relic">
+    <div class="video-stage" id="videoStage">
+      <canvas class="genesis-canvas" id="genesis" aria-hidden="true"></canvas>
+    </div>
+    <div class="figure-layer" id="figureLayer">
+      <svg viewBox="0 0 400 360" aria-hidden="true" focusable="false">
+        <polygon class="figure-tri" points="200,20 40,320 360,320"/>
+        <circle class="figure-incircle" cx="200" cy="220" r="92"/>
+      </svg>
+      <button type="button" class="figure-node pos-top" data-topic="metasymbol" style="left:50%; top:5.6%;">
+        <span class="node-handle"></span><span class="label">The Metasymbol</span>
+      </button>
+      <button type="button" class="figure-node pos-bl" data-topic="human-interface" style="left:10%; top:88.9%;">
+        <span class="node-handle"></span><span class="label">The Human Interface</span>
+      </button>
+      <button type="button" class="figure-node pos-br" data-topic="audio" style="left:90%; top:88.9%;">
+        <span class="node-handle"></span><span class="label">The Audio Elements</span>
+      </button>
+    </div>
+    <div class="glyph-pos"><div class="glyph" id="glyph"><svg class="aura" viewBox="0 0 1100 640" aria-hidden="true"><path d="M2 3L445 211L565 2L688 206L1098 2L571 639Z"/></svg><img src="aleryde-daimon-logo.png" alt=""><canvas class="plasma" aria-hidden="true"></canvas><img class="facets" src="aleryde-daimon-logo.png" alt=""><svg class="edges" viewBox="0 0 1100 640" aria-hidden="true"><path d="M2 3L445 211L565 2L688 206L1098 2L571 639Z"/><path class="inner" d="M2 3L388 318L565 242L744 311H836L1098 2M445 211L393 309M688 206L744 311"/><g class="front"><path class="halo" d="M388 318L565 242L744 311L571 639ZM565 242V2M565 242L571 639"/><path class="glow" d="M388 318L565 242L744 311L571 639ZM565 242V2M565 242L571 639"/><path class="core" d="M388 318L565 242L744 311L571 639ZM565 242V2M565 242L571 639"/></g></svg></div></div>
+  </div>
+  <div class="wordmark-pos">
+    <div class="wordmark-wrap" id="wordmark">
+      <div class="wordmark-img" role="img" aria-label="ALERYDE"></div>
+      <div class="baseline" id="baseline"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Topic content — not rendered directly; cloned into the modal on node click -->
+<template id="topic-metasymbol">
+  <p data-en="<strong>ALERYDE</strong> comes from the meeting of <strong>ALE</strong>, my human name, and <strong>RIDE</strong>, the passage through my own energy. At the center is the <strong>Daimon</strong>, an interior geometric entity: the <strong>Metasymbol</strong> is its visible form."><strong>ALERYDE</strong> nasce dall’incontro tra <strong>ALE</strong>, il mio nome umano, e <strong>RIDE</strong>, il passaggio attraverso la mia energia. Al centro c’è il <strong>Daimon</strong>, un’entità geometrica interiore: il <strong>Metasymbol</strong> è la sua forma visibile.</p>
+  <button type="button" class="more-btn" data-en="The full story">La storia completa</button>
+  <div class="more" hidden>
+  <p data-en="<strong>ALERYDE</strong> is the name I gave to an energetic essence, before it was ever something tangible. It comes from the meeting of <strong>ALE</strong>, my human name, and <strong>RIDE</strong>, the passage through my own energy: me as a channel letting a message pass through, a signal in frequency, connected to an extraterrestrial dimension."><strong>ALERYDE</strong> è il nome che ho dato a un’essenza energetica, prima ancora che a qualcosa di tangibile. Nasce dall’incontro tra <strong>ALE</strong>, il mio nome umano, e <strong>RIDE</strong>, il passaggio attraverso la mia energia: io come canale che lascia attraversare un messaggio, un segnale in frequenza, collegato a una dimensione extraterrestre.</p>
+  <p data-en="The <strong>Y</strong> is the point of intuition between perception and manifestation. It’s the name of a vision I have met since childhood, in my astral phases: an energetic, visionary perception.">La <strong>Y</strong> è il punto d’intuizione tra percezione e manifestazione. È il nome di una visione che incontro fin da piccolo, nelle mie fasi astrali: una percezione energetica, visionaria.</p>
+  <p data-en="Everything begins with a dream: a visionary journey, a connection with a distant planet in the Pleiades called <strong>Jorion</strong>. There, energetic entities live in a vitreous, glacial dimension, communicating by emitting metaphysical, energetic geometric structures, connected in frequency with other dimensions of the cosmos. They travel through space-time, establishing these connections as regulators of energy.">Tutto parte da un sogno: un viaggio visionario, una connessione con un pianeta lontano nelle Pleiadi chiamato <strong>Jorion</strong>. Lì entità energetiche vivono in una dimensione vitrea e glaciale, comunicano ed emettono strutture geometriche metafisiche ed energetiche, connesse in frequenza con altre dimensioni del cosmo. Viaggiano nello spazio-tempo, stabilendo queste connessioni come regolatori delle energie.</p>
+  <p data-en="From this connection comes my first pseudonym, <strong>VFJ Project — Voices From Jorion</strong>: a visionary myth, the memory of an original intuition carried forward through time, which evolved into sound.">Da questa connessione nasce il mio primo pseudonimo, <strong>VFJ Project — Voices From Jorion</strong>: un mito visionato, memoria di un’intuizione originaria portata avanti nel tempo, che si è evoluta nel suono.</p>
+  <p data-en="At the center of everything is the <strong>Daimon</strong>: an interior geometric entity, a light that guides my evolutionary path and my life like a God. The <strong>Metasymbol</strong> is the symbol — the visible form of that essence.">Al centro di tutto c’è il <strong>Daimon</strong>: un’entità geometrica interiore, una luce che regola come un Dio il mio percorso evolutivo e la mia vita. Il <strong>Metasymbol</strong> è il simbolo — la forma visibile di quella essenza.</p>
+  </div>
+</template>
+
+<template id="topic-human-interface">
+  <p data-en="If I have to give myself a role, I generally present myself as a <strong>sound designer</strong>: a human being who has made creativity and art his own meditative dimension, a lover of technology and of every art that draws metaphysical messages out of matter.">Se devo darmi un ruolo identificativo, generalmente mi presento come <strong>sound designer</strong>: un essere umano che ha fatto della creatività e dell’arte la propria dimensione meditativa, amante della tecnologia e di tutte le arti che sanno trarre messaggi metafisici dalla materia.</p>
+  <p data-en="I grew up between electronics, technology and countryside, in a family that put circuits and instruments in my hands as a child and let me live through the whole evolution of audio and video electronics, from analog to digital. I assembled basic MIDI keyboards and guitar multi-effects units to synthesize and process the simplest MIDI sounds. In the late '80s, with the first music software on the Commodore 64 and the MSX, I composed my first 8-bit sequences and sampled basic Bontempi keyboards plugged into Zoom guitar multi-effects, drawing ethereal, psychedelic dimensions out of very simple sounds. Then came the Juno-6, the TR-909 and a Roland DJ-70 sampler, alongside turntables and mixers built at home, in the studio-workshop that was a natural part of my family.">Sono cresciuto tra elettronica, tecnologia e campagna, in una famiglia che mi ha messo tra le mani circuiti e strumenti fin da bambino e mi ha fatto attraversare l’intera evoluzione dell’elettronica audio e video, dall’analogico al digitale. Assemblavo basilari tastiere MIDI e multieffetti per chitarra per sintetizzare e trattare i suoni MIDI più semplici. Alla fine degli anni ’80, con i primi software musicali su Commodore 64 e MSX, componevo le mie prime sequenze a 8 bit e campionavo tastiere Bontempi collegate a multieffetti Zoom per chitarra elettrica, ricavando da suoni semplicissimi dimensioni eteree e psichedeliche. Poi sono arrivati il Juno-6, la TR-909 e un campionatore Roland DJ-70, insieme a giradischi e consolle assemblate a casa, nello spazio studio-laboratorio che faceva naturalmente parte della mia famiglia.</p>
+  <p data-en="Making music, and experimenting with technology to do it, has always come naturally. Not for the market, nor to become someone in the music and record industry: it was my happy island, creative and natural. Already as a teenager, music had become my first introspective language, the refuge where my creative spirit expressed itself, building sound scenarios where I let my Daimon live.">Produrre musica, e sperimentare con la tecnologia per farlo, è sempre stato naturale. Non per una questione di mercato né per diventare qualcuno nel panorama musicale e discografico: era la mia isola felice, creativa e naturale. Già da adolescente la musica era diventata il mio primo linguaggio introspettivo, il rifugio dove il mio spirito creativo si esprimeva, creando scenari sonori in cui facevo abitare il mio Daimon.</p>
+  <p data-en="In the early '90s I started out as a DJ and tested myself in national mixing competitions, winning several editions. From there I began to put myself out in the open: first on the underground techno club scene, then on Italian and European decks, up to today. Behind the decks, and then in the studio, I learned sound as matter to shape: rhythm, frequency, structure.">Agli inizi degli anni ’90 ho cominciato il percorso da DJ e mi sono messo alla prova in competizioni nazionali di mixaggio, vincendone anche alcune edizioni. Da lì ho iniziato a espormi: prima nel circuito club techno underground, poi sulle consolle italiane ed europee, fino a oggi. Dietro la consolle, e poi in studio, ho imparato il suono come materia da plasmare: ritmo, frequenza, struttura.</p>
+  <p data-en="In 1998 the vision of <strong>Jorion</strong> found its first voice in music: the signal I have always perceived began to translate into sound. With the pseudonym <strong>AXL P</strong>, active since 1992 as a DJ, and <strong>VFJ Project</strong>, for production between trance and progressive electronic sounds, I built a path of more than thirty years across production, sound design, DJing, and audio and video design for events and multimedia exhibitions.">Nel 1998 la visione di <strong>Jorion</strong> ha trovato la sua prima voce in musica: il segnale che percepisco da sempre ha cominciato a tradursi in suono. Con lo pseudonimo <strong>AXL P</strong>, attivo dal 1992 come DJ, e con <strong>VFJ Project</strong>, per la produzione tra sonorità trance e progressive elettroniche, ho costruito un percorso lungo più di trent’anni, attraverso produzione, sound design, djing, progettazione audio e video per eventi ed esposizioni multimediali.</p>
+  <p data-en="In 2005 I began signing all my productions as <strong>ALERYDE</strong>, the name into which all my musical visions could converge. My spirit has always roamed free across genres: ambient, experimental electronic, crossover, progressive, techno house, techno.">Nel 2005 ho cominciato a firmare tutte le mie produzioni come <strong>ALERYDE</strong>, il nome in cui hanno potuto convergere tutte le mie visioni musicali. Il mio spirito ha sempre spaziato libero tra i generi: ambient, elettronica sperimentale, crossover, progressive, techno house, techno.</p>
+  <p data-en="In 2013 I founded my own independent label and a creative network that brings together music production, visual identity and educational projects — an ecosystem crossed by a single thread: sound as frequency, geometry as form, technology as channel.">Nel 2013 ho fondato la mia etichetta indipendente e una rete creativa che tiene insieme produzione musicale, identità visiva e progetti educativi — un ecosistema attraversato da un solo filo: il suono come frequenza, la geometria come forma, la tecnologia come canale.</p>
+  <p data-en="Live, I move like a technological jazz player: I build the set on the spot, with synths, loops and sequencers, letting the sound emerge from the resonance of the room and the audience more than from a written setlist. Ambient, dub downtempo, balearic, tech house, progressive house: the genres change, not the logic of real-time listening and response.">Dal vivo mi muovo come un jazzista tecnologico: costruisco il set sul momento, con synth, loop e sequencer, lasciando che il suono nasca dalla risonanza della sala e del pubblico più che da una scaletta scritta. Ambient, dub downtempo, balearic, tech house, progressive house: cambiano i generi, non la logica di ascolto e risposta in tempo reale.</p>
+  <p data-en="<strong>ALERYDE</strong> is the interface through which all of this keeps taking shape."><strong>ALERYDE</strong> è l’interfaccia attraverso cui tutto questo continua a prendere forma.</p>
+</template>
+
+<template id="topic-audio">
+  <h2 class="audio-title">THE AUDIO ELEMENTS<span>original track, remix, collaboration</span></h2>
+  <div class="audio-player-mount" id="audioPlayer"></div>
+</template>
+
+<div class="topic-modal" id="topicModal" aria-hidden="true">
+  <div class="topic-modal-backdrop" id="topicBackdrop"></div>
+  <div class="topic-modal-panel" role="dialog" aria-modal="true">
+    <div class="topic-modal-body" id="topicBody"></div>
+  </div>
+  <button type="button" class="topic-close" id="topicClose" aria-label="Chiudi">&times;</button>
+</div>
+
+<!-- shown only once an address is set below -->
+<a class="contact" id="contactLink" data-en="Contact" hidden>Contatti</a>
+<p class="credit">Powered by<br><a href="https://www.loasoundvisions.it" target="_blank" rel="noopener">LOA SOUND VISIONS</a></p>
+
+
+<script src="aleryde-daimon-seq.js"></script>
+<script src="aleryde-tracks.js"></script>
+<script src="aleryde-viz.js"></script>
+<script src="aleryde-bpm.js"></script>
+<script src="aleryde-mixer.js"></script>
+<script src="aleryde-player.js"></script>
+<script src="aleryde-portrait.js"></script>
+<script>
+(function(){
+  var canvas = document.getElementById('genesis');
+  var daimon = null;
+  var safetyTimer = null;
+  var videoStage = document.getElementById('videoStage');
+  var glyph = document.getElementById('glyph');
+  var heroGroup = document.querySelector('.stage');
+  var wordmarkPos = document.querySelector('.wordmark-pos');
+  var wordmark = document.getElementById('wordmark');
+  var baseline = document.getElementById('baseline');
+  var replayBtn = document.getElementById('replayBtn');
+  var figureLayer = document.getElementById('figureLayer');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var floatTimer = null, typeTimer = null, typeInterval = null, figureTimer = null;
+  var METASYMBOL = 'The Metasymbol';
+  var currentLang = 'en';
+
+  // Pins the wordmark block to the Daimon's real bottom edge, measured
+  // live from the rendered glyph (which no longer moves) — exact at any
+  // viewport size, no hand-calculated percentage.
+  function placeWordmark(){
+    var heroRect = heroGroup.getBoundingClientRect();
+    var glyphRect = glyph.getBoundingClientRect();
+    wordmarkPos.style.top = (glyphRect.bottom - heroRect.top) + 'px';
+  }
+  window.addEventListener('resize', placeWordmark);
+
+  // Types "The Metasymbol" in one character at a time, computer-terminal
+  // style, after the ALERYDE wordmark has already faded in.
+  function typeMetasymbol(){
+    clearInterval(typeInterval);
+    baseline.textContent = '';
+    if(reduced){ baseline.textContent = METASYMBOL; return; }
+    baseline.classList.add('typing');
+    var i = 0;
+    typeInterval = setInterval(function(){
+      i++;
+      baseline.textContent = METASYMBOL.slice(0, i);
+      if(i >= METASYMBOL.length){
+        clearInterval(typeInterval);
+        baseline.classList.remove('typing');
+      }
+    }, 55);
+  }
+
+  // Splits an HTML string into tokens for the section-text typewriter:
+  // tags are kept whole (revealed in one step, browsers auto-close any
+  // left dangling mid-reveal), text is split into single characters.
+  function tokenizeHTML(html){
+    var parts = html.split(/(<[^>]+>)/g);
+    var tokens = [];
+    parts.forEach(function(part){
+      if(!part) return;
+      if(part.charAt(0) === '<'){ tokens.push(part); }
+      else { for(var i=0;i<part.length;i++){ tokens.push(part.charAt(i)); } }
+    });
+    return tokens;
+  }
+
+  // Types one element's content back into itself, character by character,
+  // with the blinking cursor on while it runs. `fullOverride` lets a caller
+  // supply the target HTML when the element has already been blanked out
+  // ahead of time (see typeSequence) — otherwise it's read from the element.
+  function typeElement(el, speed, onDone, fullOverride){
+    var full = (fullOverride !== undefined) ? fullOverride : el.innerHTML;
+    el.__fullHTML = full;
+    var tokens = tokenizeHTML(full);
+    el.innerHTML = '';
+    el.classList.add('typing');
+    // A track gloss belongs to its timeline row — reveal the row (title
+    // included) exactly when its gloss starts typing, not before.
+    var tlLi = el.closest ? el.closest('.hi-timeline li') : null;
+    if(tlLi){ tlLi.classList.add('revealed'); }
+    var i = 0;
+    el.__typeTimer = setInterval(function(){
+      i++;
+      el.innerHTML = tokens.slice(0, i).join('');
+      if(i >= tokens.length){
+        clearInterval(el.__typeTimer);
+        el.__typeTimer = null;
+        el.classList.remove('typing');
+        el.innerHTML = full;
+        if(onDone) onDone();
+      }
+    }, speed);
+  }
+
+  // Chains typeElement across a list of elements, one after another.
+  // Blanks every element up front (capturing its full HTML first) so
+  // elements further down the list aren't sitting there fully visible
+  // while an earlier one is still being typed out.
+  function typeSequence(els, speed, onAllDone){
+    var items = els.map(function(el){ return {el: el, full: el.innerHTML}; });
+    items.forEach(function(it){ it.el.innerHTML = ''; });
+    var idx = 0;
+    function next(){
+      if(idx >= items.length){ if(onAllDone) onAllDone(); return; }
+      var it = items[idx++];
+      typeElement(it.el, speed, next, it.full);
+    }
+    next();
+  }
+
+  // 4) once the title has finished typing, the wordmark/title dissolve down to
+  //    a near-invisible trace; only after that, and a short pause, does the
+  //    geometric figure fade in from behind the Daimon as the way in.
+  var FIGURE_AFTER_FADE = 3000;   // the 2.2s dissolve plus a beat of empty stage (over a second before the menu)
+  function revealFigure(){
+    wordmark.classList.add('faded');
+    figureTimer = setTimeout(function(){
+      if(figureLayer){ figureLayer.classList.add('in'); }
+    }, reduced ? 0 : FIGURE_AFTER_FADE);
+  }
+
+  function resolve(){
+    // 1) instant, pixel-matched swap: video fades out, still fades in at the
+    //    exact spot/size it ends on — no jump, no black. The glyph does not
+    //    move from here on.
+    videoStage.classList.add('done');
+    glyph.classList.add('in');
+    placeWordmark();
+    // 2) the ALERYDE wordmark appears first
+    wordmark.classList.add('in');
+    clearTimeout(floatTimer); clearTimeout(typeTimer); clearTimeout(figureTimer);
+    floatTimer = setTimeout(function(){ glyph.classList.add('floating'); placeWordmark(); }, reduced ? 0 : 1800);
+    // 3) the wordmark holds for a moment, then the figure takes over
+    figureTimer = setTimeout(revealFigure, reduced ? 0 : 2800);
+  }
+
+  // A tap anywhere (or Enter / Space / Escape) goes straight to the menu.
+  function skipIntro(){
+    if(figureLayer.classList.contains('in')) return;
+    clearTimeout(safetyTimer); clearTimeout(floatTimer); clearTimeout(typeTimer); clearTimeout(figureTimer);
+    clearInterval(typeInterval);
+    if(daimon) daimon.stop();
+    videoStage.classList.add('done');
+    glyph.classList.add('in', 'floating');
+    baseline.textContent = '';
+    baseline.classList.remove('typing');
+    wordmark.classList.remove('in');
+    figureLayer.classList.add('in');
+  }
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('button, a, .topic-modal')) skipIntro();
+  });
+  document.addEventListener('keydown', function(e){
+    var onControl = e.target.closest && e.target.closest('button, a, .topic-modal');
+    if(!onControl && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) skipIntro();
+  });
+
+  function replay(){
+    glyph.classList.remove('in');
+    glyph.classList.remove('floating');
+    wordmark.classList.remove('in');
+    wordmark.classList.remove('faded');
+    if(figureLayer){ figureLayer.classList.remove('in'); }
+    clearInterval(typeInterval);
+    clearTimeout(figureTimer);
+    baseline.textContent = '';
+    baseline.classList.remove('typing');
+    videoStage.classList.remove('done');
+    if(reduced || !daimon){ resolve(); } else { playSequence(); }
+  }
+  if(replayBtn){ replayBtn.addEventListener('click', replay); }
+
+  var INTRO_MS = 8000;
+  var CONTACT_EMAIL = 'info@aleryde.com'; // booking address: fill in to show the contact link
+  if(CONTACT_EMAIL){
+    var contactLink = document.getElementById('contactLink');
+    contactLink.href = 'mailto:' + CONTACT_EMAIL;
+    contactLink.hidden = false;
+  }
+  daimon = window.createDaimon ? window.createDaimon(canvas, resolve) : null;
+  if(reduced || !daimon){
+    resolve();
+  } else {
+    playSequence();
+  }
+
+  function playSequence(){
+    daimon.play(INTRO_MS);
+    // safety: frames stop in a background tab, so resolve anyway
+    clearTimeout(safetyTimer);
+    safetyTimer = setTimeout(function(){ if(!glyph.classList.contains('in')) resolve(); }, INTRO_MS + 2000);
+  }
+
+  // Geometric figure nodes open a modal with the matching topic's text,
+  // typed out fresh (cursor on throughout) every time it's opened.
+  var topicModal = document.getElementById('topicModal');
+  var topicBody = document.getElementById('topicBody');
+  var topicClose = document.getElementById('topicClose');
+  var topicBackdrop = document.getElementById('topicBackdrop');
+  var figureNodes = document.querySelectorAll('.figure-node');
+
+  function applyLangToFragment(root, lang){
+    root.querySelectorAll('[data-en]').forEach(function(el){
+      if(lang === 'en'){ el.innerHTML = el.dataset.en; }
+    });
+  }
+
+  function stopModalTyping(){
+    topicBody.querySelectorAll('p, .hi-gloss').forEach(function(el){
+      if(el.__typeTimer){ clearInterval(el.__typeTimer); el.__typeTimer = null; el.classList.remove('typing'); }
+    });
+  }
+
+  function openTopic(topic){
+    var tpl = document.getElementById('topic-' + topic);
+    if(!tpl) return;
+    stopModalTyping();
+    if(window.alerydePlayer) window.alerydePlayer.unmount();
+    if(window.alerydePortrait) window.alerydePortrait.unmount();
+    topicBody.classList.remove('hi-waiting');
+    var frag = tpl.content.cloneNode(true);
+    applyLangToFragment(frag, currentLang);
+    topicBody.innerHTML = '';
+    topicBody.appendChild(frag);
+    topicBody.scrollTop = 0;
+    var playerMount = topicBody.querySelector('#audioPlayer');
+    if(playerMount && window.alerydePlayer) window.alerydePlayer.mount(playerMount, currentLang);
+    topicModal.classList.add('open');
+    topicModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    topicClose.focus();
+    // the panel is what scrolls, and it keeps the position of the last section read
+    topicBody.parentElement.scrollTop = 0;
+    var typables = Array.prototype.slice.call(topicBody.querySelectorAll('p, .hi-gloss')).filter(function(el){ return !el.closest('.more'); });
+    var moreBtn = topicBody.querySelector('.more-btn');
+    if(moreBtn){
+      moreBtn.addEventListener('click', function(){
+        // the full text replaces the short one, so nothing is read twice
+        Array.prototype.slice.call(topicBody.children).forEach(function(el){ if(el.tagName === 'P') el.remove(); });
+        topicBody.querySelector('.more').hidden = false;
+        moreBtn.remove();
+      });
+    }
+    var withPortrait = topic === 'human-interface' && window.alerydePortrait;
+    if(withPortrait){
+      // the face forms first; the text begins when it moves behind
+      topicBody.classList.add('hi-waiting');
+      window.alerydePortrait.mount(topicBody, reduced, function(){
+        topicBody.classList.remove('hi-waiting');
+        if(!reduced) typeSequence(typables, 9);
+      });
+    }
+    if(reduced){
+      // full text already sitting in innerHTML — nothing to animate,
+      // but the timeline rows still need to be revealed (no typing
+      // ever runs to trigger it otherwise).
+      topicBody.querySelectorAll('.hi-timeline li').forEach(function(li){ li.classList.add('revealed'); });
+    } else if(!withPortrait){
+      typeSequence(typables, 9);
+    }
+  }
+
+  function closeTopic(){
+    stopModalTyping();
+    if(window.alerydePlayer) window.alerydePlayer.unmount();
+    if(window.alerydePortrait) window.alerydePortrait.unmount();
+    topicBody.classList.remove('hi-waiting');
+    topicModal.classList.remove('open');
+    topicModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+  }
+
+  figureNodes.forEach(function(btn){
+    btn.addEventListener('click', function(){ openTopic(btn.dataset.topic); });
+  });
+  if(topicClose){ topicClose.addEventListener('click', closeTopic); }
+  if(topicBackdrop){ topicBackdrop.addEventListener('click', closeTopic); }
+  // the panel now fills the screen: a tap on its empty sides still closes
+  topicBody.parentElement.addEventListener('click', function(e){ if(e.target === e.currentTarget) closeTopic(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && topicModal.classList.contains('open')) closeTopic();
+  });
+
+  // The replay control only makes sense while the hero is on screen —
+  // fade it out once it's scrolled past, into the figure below.
+  if('IntersectionObserver' in window){
+    var heroIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!replayBtn) return;
+        replayBtn.style.opacity = entry.isIntersecting ? '1' : '0';
+        replayBtn.style.pointerEvents = entry.isIntersecting ? 'auto' : 'none';
+      });
+    }, {threshold:0.1});
+    heroIO.observe(heroGroup);
+  }
+
+  // Language toggle (EN default / IT). Translatable elements carry their
+  // English version in data-en (as HTML, so <strong> survives); the
+  // Italian markup already sitting in the DOM is cached into data-it the
+  // first time we switch away from it, then restored on the way back.
+  // "The Metasymbol" under the wordmark is intentionally NOT part of this
+  // — it stays in English regardless of language, per design.
+  var langSwitch = document.getElementById('langSwitch');
+  var langNodes = document.querySelectorAll('[data-en]');
+  var LANG_KEY = 'aleryde-lang';
+
+  function setLang(lang){
+    currentLang = lang;
+    langNodes.forEach(function(el){
+      if(el.__typeTimer){ clearInterval(el.__typeTimer); el.__typeTimer = null; el.classList.remove('typing'); if(el.__fullHTML !== undefined){ el.innerHTML = el.__fullHTML; } }
+      if(lang === 'en'){
+        if(el.dataset.it === undefined){ el.dataset.it = el.innerHTML; }
+        el.innerHTML = el.dataset.en;
+      } else if(el.dataset.it !== undefined){
+        el.innerHTML = el.dataset.it;
+      }
+    });
+    if(replayBtn){
+      var t = lang === 'en' ? replayBtn.dataset.enTitle : replayBtn.dataset.itTitle;
+      if(t){ replayBtn.setAttribute('title', t); replayBtn.setAttribute('aria-label', t); }
+    }
+    document.documentElement.lang = lang;
+    if(langSwitch){
+      langSwitch.querySelectorAll('.lang-btn').forEach(function(btn){
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+    try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+  }
+
+  if(langSwitch){
+    langSwitch.querySelectorAll('.lang-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){ setLang(btn.dataset.lang); });
+    });
+  }
+  var startLang = 'en';
+  try{ startLang = localStorage.getItem(LANG_KEY) || 'en'; }catch(e){}
+  setLang(startLang);
+})();
+</script>
+
+<script src="aleryde-daimon-plasma.js"></script>
+</body>
+</html>
