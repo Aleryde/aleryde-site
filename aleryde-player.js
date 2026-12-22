@@ -7,16 +7,18 @@
       all: 'Tutto', A: 'ALERYDE', R: 'Remix', S: 'Soulectrique', H: 'Sound Heritage', D: 'DJ set',
       start: 'Avvia il player', preview: 'Anteprima nuova uscita', full: 'Versione completa in alta qualità su YouTube', pp: 'Play / pausa', seek: 'Posizione nel brano', pick: 'Scegli un brano', prev: 'Brano precedente', next: 'Brano successivo',
       count: function (n) { return n + (n === 1 ? ' brano' : ' brani'); },
-      mic: 'Reagisci al suono (microfono)', micOn: 'Microfono attivo', micDenied: 'Microfono non disponibile', also: 'Ascolta anche su', filters: 'Filtra per tipo', list: 'Elenco dei brani'
+      more: 'more', less: 'less', mic: 'Reagisci al suono (microfono)', micOn: 'Microfono attivo', micDenied: 'Microfono non disponibile', also: 'Ascolta anche su', filters: 'Filtra per tipo', list: 'Elenco dei brani'
     },
     en: {
       all: 'All', A: 'ALERYDE', R: 'Remixes', S: 'Soulectrique', H: 'Sound Heritage', D: 'DJ sets',
       start: 'Start the player', preview: 'New release preview', full: 'Full high-quality version on YouTube', pp: 'Play / pause', seek: 'Position in the track', pick: 'Pick a track', prev: 'Previous track', next: 'Next track',
       count: function (n) { return n + (n === 1 ? ' track' : ' tracks'); },
-      mic: 'React to sound (microphone)', micOn: 'Microphone on', micDenied: 'Microphone unavailable', also: 'Also listen on', filters: 'Filter by type', list: 'Track list'
+      more: 'more', less: 'less', mic: 'React to sound (microphone)', micOn: 'Microphone on', micDenied: 'Microphone unavailable', also: 'Also listen on', filters: 'Filter by type', list: 'Track list'
     }
   };
   var LINKS = [
+    ['Instagram', 'https://www.instagram.com/aleryde/'],
+    ['Facebook', 'https://www.facebook.com/aleryde'],
     ['YouTube', 'https://www.youtube.com/@aleryde'],
     ['SoundCloud', 'https://soundcloud.com/aleryde'],
     ['Apple Music', 'https://music.apple.com/us/artist/aleryde/260335449'],
@@ -26,6 +28,8 @@
   ];
   // simplified one-colour marks, drawn in the site's cyan (24×24)
   var LOGOS = {
+    'Instagram': '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.6"/></g><circle cx="17.6" cy="6.4" r="1.5" fill="currentColor"/>',
+    'Facebook': '<path fill="currentColor" d="M13.5 23v-9h3l.5-3.500h-3.500V8.3c0-1 .4-1.8 1.9-1.8H17V3.400c-.3 0-1.3-.2-2.500-.2-2.600 0-4.3 1.600-4.3 4.400v2.900H7.300V14h2.900v9z"/>',
     'YouTube': '<path fill="currentColor" d="M4.5 4.5h15A3.5 3.5 0 0 1 23 8v8a3.5 3.5 0 0 1-3.5 3.5h-15A3.5 3.5 0 0 1 1 16V8a3.5 3.5 0 0 1 3.500-3.500zM9.5 8.200v7.600l6.600-3.800z" fill-rule="evenodd"/>',
     'SoundCloud': '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M1.700 14v3M4.200 11.500V18M6.700 12V18M9.200 9V18"/><path fill="currentColor" d="M11 7.200c.8-.5 1.7-.7 2.600-.7 2.9 0 5.200 2.1 5.600 4.900.4-.2.900-.3 1.400-.3a3.450 3.450 0 0 1 0 6.900H11z"/>',
     'Apple Music': '<path fill="currentColor" fill-rule="evenodd" d="M6 1.500h12A4.500 4.500 0 0 1 22.500 6v12a4.500 4.500 0 0 1-4.500 4.500H6A4.500 4.500 0 0 1 1.500 18V6A4.500 4.500 0 0 1 6 1.500zM17 5.200 9.200 6.800v8.100a2.600 2.600 0 1 0 1.5 2.3v-7.100l4.8-1v4.3a2.600 2.600 0 1 0 1.500 2.300z"/>',
@@ -33,6 +37,21 @@
     'Deezer': '<path fill="currentColor" d="M1 17h4.500v2.5H1zM6.800 17h4.500v2.5H6.8zM6.800 13.500h4.500V16H6.8zM12.700 17h4.500v2.5h-4.500zM12.700 13.500h4.500V16h-4.500zM12.700 10h4.500v2.5h-4.500zM18.500 17H23v2.5h-4.500zM18.500 13.500H23V16h-4.5zM18.500 10H23v2.5h-4.5zM18.500 6.500H23V9h-4.5z"/>',
     'Mixcloud': '<path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" d="M13 17H5.500a3.800 3.800 0 0 1-.4-7.6 5.600 5.600 0 0 1 10.700.2A3.700 3.700 0 0 1 15.500 17M18.500 9.500c1.3 2.200 1.3 5 0 7.200M21.500 8c2 3.100 2 7 0 10.200"/>'
   };
+  // the portals sit on the home page, just above the credit line
+  function homeLinks() {
+    var credit = document.querySelector('.credit');
+    if (!credit) return;
+    var nav = document.createElement('nav'); nav.className = 'socials'; nav.setAttribute('aria-label', 'ALERYDE online');
+    LINKS.forEach(function (l) {
+      if (!l[1]) return;
+      var a = document.createElement('a'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', l[0]); a.title = l[0];
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + LOGOS[l[0]] + '</svg>';
+      nav.appendChild(a);
+    });
+    credit.parentNode.insertBefore(nav, credit);
+  }
+  homeLinks();
   var PREVIEW_URL = ''; // private link to the upcoming release: the card stays hidden until set
   var state = null;
   var apiPromise = null;
@@ -106,6 +125,13 @@
     bar.appendChild(prev); bar.appendChild(pp); bar.appendChild(next);
 
     var covers = {}, panels = {}, openKey = null;
+    // only the first releases show until the visitor asks for all of them
+    var FIRST_COVERS = 12, extra = {}, allShown = false, moreKey = null;
+    function showAll(on) {
+      allShown = on;
+      Object.keys(extra).forEach(function (k) { extra[k].hidden = !on; });
+      if (moreKey) { moreKey.textContent = on ? t.less : t.more; moreKey.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    }
     function pad(track, grid) {
       var i = queue.indexOf(track);
       var li = el('li');
@@ -124,15 +150,17 @@
     // a cover opens the list of its tracks under its row
     function showRelease(key) {
       openKey = key;
+      if (key && extra[key] && !allShown) showAll(true);
       Object.keys(panels).forEach(function (k) {
         panels[k].hidden = k !== key;
         covers[k].setAttribute('aria-expanded', k === key ? 'true' : 'false');
       });
     }
-    function coverSet(title, list, featured) {
+    function coverSet(title, list, featured, limit) {
       var section = el('section', 'ap-group');
       section.appendChild(el('h3', 'ap-head', title));
       var grid = el('ul', 'ap-covers' + (featured ? ' has-featured' : ''));
+      var shown = 0;
       list.forEach(function (r) {
         var tracks = queue.filter(function (x, i) { return releaseAt[i] === r.key; });
         if (!tracks.length) return;
@@ -141,6 +169,7 @@
         key.setAttribute('aria-label', r.title);
         var img = el('img'); img.src = 'covers/' + r.key + '.jpg'; img.alt = ''; img.width = 480; img.height = 480; img.loading = 'lazy';
         key.appendChild(img);
+        key.appendChild(el('span', 'ap-cover-name', r.title));
         key.addEventListener('click', function () { showRelease(openKey === r.key ? null : r.key); });
         item.appendChild(key); grid.appendChild(item);
         var panel = el('li', 'ap-panel');
@@ -149,13 +178,23 @@
         tracks.forEach(function (track) { pad(track, pads); });
         panel.appendChild(pads); grid.appendChild(panel);
         covers[r.key] = key; panels[r.key] = panel;
+        shown++;
+        if (limit && shown > limit) { item.hidden = true; extra[r.key] = item; }
       });
       section.appendChild(grid);
+      if (limit && shown > limit) {
+        moreKey = el('button', 'ap-more', t.more); moreKey.type = 'button'; moreKey.setAttribute('aria-expanded', 'false');
+        moreKey.addEventListener('click', function () {
+          if (allShown && openKey && extra[openKey]) showRelease(null);
+          showAll(!allShown);
+        });
+        section.appendChild(moreKey);
+      }
       return section;
     }
 
     var groups = el('div', 'ap-groups');
-    groups.appendChild(coverSet('Release', releases.filter(function (r) { return !r.samples; }), false));
+    groups.appendChild(coverSet('Release', releases.filter(function (r) { return !r.samples; }), false, FIRST_COVERS));
     if (singles.length) {
       var rest = el('section', 'ap-group');
       rest.appendChild(el('h3', 'ap-head', 'Over Senses'));
@@ -188,16 +227,7 @@
       var soon = el('a', 'ap-link', t.preview); soon.href = PREVIEW_URL; soon.target = '_blank'; soon.rel = 'noopener noreferrer';
       also.appendChild(soon);
     }
-    LINKS.forEach(function (l) {
-      var a = el('a', 'ap-link ap-portal'); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      // the name is set to exactly the width of the mark above it (marks span x 1–23 of 24)
-      a.setAttribute('aria-label', l[0]);
-      a.innerHTML = '<svg class="ap-mark" viewBox="0 0 24 24" aria-hidden="true">' + LOGOS[l[0]] + '</svg>' +
-        '<svg class="ap-name" aria-hidden="true"><text x="1.375" y="80%" textLength="30.25" lengthAdjust="spacingAndGlyphs">' + l[0] + '</text></svg>';
-      also.appendChild(a);
-    });
-
-    [stage, nowTitle, seek, bar, work, also].forEach(function (n) { wrap.appendChild(n); });
+    [stage, nowTitle, seek, bar, work].concat(also.childNodes.length ? [also] : []).forEach(function (n) { wrap.appendChild(n); });
     root.appendChild(wrap);
 
     // each pad shows the deck it is loaded on
