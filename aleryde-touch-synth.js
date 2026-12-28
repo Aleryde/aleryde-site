@@ -84,7 +84,7 @@
     // hard backstop: if a pointerup/pointercancel never arrives at all for
     // this id (the dropped-touch case above), this guarantees the voice
     // still dies on its own instead of resonating until the next touch
-    voices[id].panic = setTimeout(function () { stop(id); }, 8000);
+    voices[id].panic = setTimeout(function () { stop(id); }, 4000);
   }
 
   function move(id, x, y) {
