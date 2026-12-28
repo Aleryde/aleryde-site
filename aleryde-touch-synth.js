@@ -56,6 +56,11 @@
     // tap, not a pan"); without this, the old voice is orphaned -- never
     // stopped, still feeding the shared reverb bus forever (a stuck drone)
     if (voices[id]) stop(id);
+    // claim the gesture before the browser decides it's a scroll: touch-action
+    // is read at gesture start, not mid-drag, so this has to happen now, in
+    // the same pointerdown, or a vertical drag can get handed to native
+    // panning partway through and the note cuts out instead of following it
+    document.documentElement.style.touchAction = 'none';
     var c = context();
     var osc = c.createOscillator(); osc.type = 'sine';
     var osc2 = c.createOscillator(); osc2.type = 'sine'; osc2.detune.value = 6; // a touch of chorus
@@ -87,6 +92,7 @@
     var v = voices[id];
     if (!v) return;
     delete voices[id];
+    if (!Object.keys(voices).length) document.documentElement.style.touchAction = ''; // hand panning back
     var c = ctx || context();
     v.gain.gain.cancelScheduledValues(c.currentTime);
     v.gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.02); // snap off on release, like a toggle
