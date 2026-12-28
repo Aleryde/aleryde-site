@@ -25,15 +25,15 @@
   // A small, cheap diffuse tail (no impulse-response file to load): a few
   // parallel delay taps, each with its own feedback loop through a lowpass
   // (so the tail darkens as it decays, instead of ringing metallically).
-  // Tuned so a held note rings out for roughly a second and a half after
-  // release -- the release itself stays a quick dry cut; this is what gives
-  // it the trailing "pad" feel instead of a sudden mute.
+  // Feedback at 0.4 per loop keeps it a short, controlled tail rather than
+  // the sustained drone 0.8 produced -- the release itself stays a quick
+  // dry cut; this is what gives it the trailing "pad" feel without hanging.
   function buildReverb(c, out) {
     var input = c.createGain(); input.gain.value = 1;
     var wet = c.createGain(); wet.gain.value = 0.6;
     [0.031, 0.045, 0.058, 0.074].forEach(function (time, i) {
       var delay = c.createDelay(1); delay.delayTime.value = time;
-      var feedback = c.createGain(); feedback.gain.value = 0.8; // ~1.4-1.5s decay at this delay time
+      var feedback = c.createGain(); feedback.gain.value = 0.4; // tamer tail -- was 0.8, sat and rang on too long
       var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200 - i * 250;
       input.connect(delay); delay.connect(lp); lp.connect(feedback); feedback.connect(delay);
       lp.connect(wet);
