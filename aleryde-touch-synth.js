@@ -51,6 +51,11 @@
 
   function start(id, x, y) {
     if (modalOpen()) return;
+    // a gesture engine can re-fire pointerdown for the same id with no
+    // pointerup/pointercancel in between (e.g. deciding mid-touch "that's a
+    // tap, not a pan"); without this, the old voice is orphaned -- never
+    // stopped, still feeding the shared reverb bus forever (a stuck drone)
+    if (voices[id]) stop(id);
     var c = context();
     var osc = c.createOscillator(); osc.type = 'sine';
     var osc2 = c.createOscillator(); osc2.type = 'sine'; osc2.detune.value = 6; // a touch of chorus
