@@ -11,14 +11,35 @@
   // background texture rather than a lead line
   var NOTES = [130.81, 155.56, 174.61, 196.0, 233.08, 261.63, 311.13, 349.23, 392.0, 466.16];
 
-  var ctx = null, master = null, voices = {};
+  var ctx = null, master = null, reverbSend = null, voices = {};
   function context() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       master = ctx.createGain(); master.gain.value = 0.07; master.connect(ctx.destination);
+      reverbSend = buildReverb(ctx, master);
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
+  }
+
+  // A small, cheap diffuse tail (no impulse-response file to load): a few
+  // parallel delay taps, each with its own feedback loop through a lowpass
+  // (so the tail darkens as it decays, instead of ringing metallically).
+  // Tuned so a held note rings out for roughly a second and a half after
+  // release -- the release itself stays a quick dry cut; this is what gives
+  // it the trailing "pad" feel instead of a sudden mute.
+  function buildReverb(c, out) {
+    var input = c.createGain(); input.gain.value = 1;
+    var wet = c.createGain(); wet.gain.value = 0.6;
+    [0.031, 0.045, 0.058, 0.074].forEach(function (time, i) {
+      var delay = c.createDelay(1); delay.delayTime.value = time;
+      var feedback = c.createGain(); feedback.gain.value = 0.8; // ~1.4-1.5s decay at this delay time
+      var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200 - i * 250;
+      input.connect(delay); delay.connect(lp); lp.connect(feedback); feedback.connect(delay);
+      lp.connect(wet);
+    });
+    wet.connect(out);
+    return input;
   }
 
   function modalOpen() { return document.body.classList.contains('modal-open'); }
@@ -35,7 +56,9 @@
     var osc2 = c.createOscillator(); osc2.type = 'sine'; osc2.detune.value = 6; // a touch of chorus
     var filt = c.createBiquadFilter(); filt.type = 'lowpass'; filt.Q.value = 0.7;
     var gain = c.createGain(); gain.gain.value = 0;
-    osc.connect(filt); osc2.connect(filt); filt.connect(gain); gain.connect(master);
+    osc.connect(filt); osc2.connect(filt); filt.connect(gain);
+    gain.connect(master);
+    gain.connect(reverbSend); // feeds the tail; keeps ringing after the dry note cuts off
     var freq = noteAt(y);
     osc.frequency.setValueAtTime(freq, c.currentTime);
     osc2.frequency.setValueAtTime(freq, c.currentTime);
