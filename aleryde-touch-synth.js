@@ -73,7 +73,9 @@
     if (e.pointerType !== 'touch') return;
     move(e.pointerId, e.clientX, e.clientY);
   }, { passive: true });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (type) {
+  // not 'pointerleave': for a held touch it can fire on its own (capture
+  // retargeting) and was cutting the note while the finger was still down
+  ['pointerup', 'pointercancel'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       if (e.pointerType !== 'touch') return;
       stop(e.pointerId);
