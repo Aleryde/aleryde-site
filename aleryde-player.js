@@ -217,7 +217,12 @@
         },
         takeOver: function () { audio.pause(); },
         club: function () { return queue.filter(function (x) { return x.a && (window.ALERYDE_CLUB || []).indexOf(x.id) >= 0; }); },
-        changed: function () { markDecks(); }
+        changed: function () { markDecks(); },
+        // picks a track for Load without starting it here (the mixer decides if/when it plays)
+        selectForLoad: function (track) {
+          var i = queue.indexOf(track);
+          if (i >= 0) select(i, false);
+        }
       });
       work.appendChild(s.mixer.el);
     }
@@ -274,6 +279,8 @@
     }
 
     function play(track) {
+      // the main player taking the lead silences the decks, same as the reverse
+      if (s.mixer) s.mixer.stopAll();
       s.loadedId = track.id;
       if (s.viz) s.viz.setTrack(track.id);
       progress(0);
@@ -316,7 +323,7 @@
       var track = queue[s.index];
       if (!track) return;
       if (!s.started || s.loadedId !== track.id) { s.started = true; stage.classList.remove('is-video'); play(track); return; }
-      if (track.a) { if (audio.paused) audio.play().catch(function () {}); else audio.pause(); return; }
+      if (track.a) { if (audio.paused) { if (s.mixer) s.mixer.stopAll(); audio.play().catch(function () {}); } else audio.pause(); return; }
       try { if (s.player.getPlayerState() === 1) s.player.pauseVideo(); else s.player.playVideo(); } catch (e) { /* player not ready */ }
     }
 

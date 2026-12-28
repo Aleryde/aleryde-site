@@ -37,7 +37,33 @@
     var master = 122, masterSet = false, auto = null;
     var root = el('section', 'mx');
     var head = el('div', 'mx-top');
-    root.appendChild(el('h3', 'mx-cta', t.title));
+    var mobile = function () { return window.matchMedia('(max-width:55.99rem)').matches; };
+    var cta = button('mx-cta', t.title);
+    cta.setAttribute('aria-expanded', 'false');
+    cta.addEventListener('click', function () {
+      if (!mobile()) return; // desktop: the mixer already sits open in its own sidebar column
+      var open = root.classList.toggle('is-full');
+      cta.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('mx-lock', open);
+      if (open) { fillTray(); root.scrollTop = 0; }
+    });
+    root.appendChild(cta);
+    // mobile only: a compact, single-scroll strip of loadable tracks, so picking
+    // one for a deck does not need leaving the full-screen mixer
+    var tray = el('div', 'mx-tray');
+    function fillTray() {
+      tray.textContent = '';
+      (host.club() || []).forEach(function (track) {
+        var chip = button('mx-chip', track.t);
+        chip.addEventListener('click', function () {
+          host.selectForLoad(track);
+          tray.querySelectorAll('.mx-chip').forEach(function (c) { c.classList.remove('is-on'); });
+          chip.classList.add('is-on');
+        });
+        tray.appendChild(chip);
+      });
+    }
+    root.appendChild(tray);
     var autoKey = button('mx-key mx-auto', t.auto);
     autoKey.setAttribute('aria-pressed', 'false');
     autoKey.addEventListener('click', function () { wake(); if (auto) stopAuto(); else startAuto(); draw(); });
@@ -433,6 +459,8 @@
       el: root,
       destroy: destroy,
       busy: function () { return decks.some(function (d) { return !!d.source; }); },
+      // so the main player can take over when it starts, same as the deck side already does
+      stopAll: function () { decks.forEach(halt); draw(); },
       // which deck letters hold this track
       decksOf: function (id) { return decks.filter(function (d) { return d.track && d.track.id === id; }).map(function (d) { return d.name; }).join(''); }
     };
