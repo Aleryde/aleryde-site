@@ -25,15 +25,17 @@
   // A small, cheap diffuse tail (no impulse-response file to load): a few
   // parallel delay taps, each with its own feedback loop through a lowpass
   // (so the tail darkens as it decays, instead of ringing metallically).
-  // Feedback at 0.4 per loop keeps it a short, controlled tail rather than
-  // the sustained drone 0.8 produced -- the release itself stays a quick
-  // dry cut; this is what gives it the trailing "pad" feel without hanging.
+  // The length comes from the delay times, not the feedback: feedback stays
+  // low (0.3, subtle, no audible repeats/ringing) while the taps themselves
+  // are long and spread apart (not simple multiples of one another, so they
+  // don't comb-filter into a metallic resonance) -- a soft, diffuse wash
+  // that lasts over a second, Valhalla-style, instead of a tight flutter.
   function buildReverb(c, out) {
     var input = c.createGain(); input.gain.value = 1;
-    var wet = c.createGain(); wet.gain.value = 0.6;
-    [0.031, 0.045, 0.058, 0.074].forEach(function (time, i) {
+    var wet = c.createGain(); wet.gain.value = 0.7;
+    [0.19, 0.233, 0.271, 0.314].forEach(function (time, i) {
       var delay = c.createDelay(1); delay.delayTime.value = time;
-      var feedback = c.createGain(); feedback.gain.value = 0.4; // tamer tail -- was 0.8, sat and rang on too long
+      var feedback = c.createGain(); feedback.gain.value = 0.3; // subtle, non-resonant tail
       var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200 - i * 250;
       input.connect(delay); delay.connect(lp); lp.connect(feedback); feedback.connect(delay);
       lp.connect(wet);
