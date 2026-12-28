@@ -51,11 +51,16 @@
 
   function start(id, x, y) {
     if (modalOpen()) return;
-    // a gesture engine can re-fire pointerdown for the same id with no
-    // pointerup/pointercancel in between (e.g. deciding mid-touch "that's a
-    // tap, not a pan"); without this, the old voice is orphaned -- never
-    // stopped, still feeding the shared reverb bus forever (a stuck drone)
-    if (voices[id]) stop(id);
+    // A gesture engine can re-fire pointerdown mid-touch (deciding "that's a
+    // tap, not a pan") -- sometimes reusing the same pointerId, sometimes
+    // handing it a NEW one and just dropping the old touch with no matching
+    // pointerup/pointercancel at all. Either way the old voice is orphaned:
+    // never stopped, still feeding the shared reverb bus forever (the
+    // "stuck/resonant" drone reported after lifting the finger). Stopping
+    // every tracked voice on any new touch closes that gap regardless of
+    // which id it happened under; this is a single-finger ambient effect,
+    // so there's nothing worth preserving from an older touch anyway.
+    Object.keys(voices).forEach(stop);
     // claim the gesture before the browser decides it's a scroll: touch-action
     // is read at gesture start, not mid-drag, so this has to happen now, in
     // the same pointerdown, or a vertical drag can get handed to native
@@ -76,6 +81,10 @@
     gain.gain.linearRampToValueAtTime(1, c.currentTime + 0.015); // precise attack, not a slow fade-in
     osc.start(); osc2.start();
     voices[id] = { osc: osc, osc2: osc2, filt: filt, gain: gain };
+    // hard backstop: if a pointerup/pointercancel never arrives at all for
+    // this id (the dropped-touch case above), this guarantees the voice
+    // still dies on its own instead of resonating until the next touch
+    voices[id].panic = setTimeout(function () { stop(id); }, 8000);
   }
 
   function move(id, x, y) {
@@ -92,6 +101,7 @@
     var v = voices[id];
     if (!v) return;
     delete voices[id];
+    clearTimeout(v.panic);
     if (!Object.keys(voices).length) document.documentElement.style.touchAction = ''; // hand panning back
     var c = ctx || context();
     v.gain.gain.cancelScheduledValues(c.currentTime);
