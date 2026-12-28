@@ -449,6 +449,9 @@ body{
   .mx.is-full .mx-info, .mx.is-full .mx-fader{font-size:calc(10px * var(--fs));}
   .mx.is-full .mx-head{font-size:calc(11px * var(--fs));}
   .mx.is-full .mx-decks{gap:var(--space-sm);}
+  /* there's room now: show what the −/slider/+ row actually is, instead of three unlabeled controls */
+  .mx.is-full .mx-label{display:inline; flex-basis:100%; order:-1; font-size:calc(10px * var(--fs)); letter-spacing:.08em; text-transform:uppercase;}
+  .mx.is-full .mx-master{flex-wrap:wrap; font-size:calc(10px * var(--fs));}
   body.mx-lock{overflow:hidden;}
 }
 .ap-also{display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-xs) var(--space-md); padding-top:var(--space-xs);}
