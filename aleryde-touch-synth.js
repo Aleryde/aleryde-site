@@ -61,8 +61,8 @@
     delete voices[id];
     var c = ctx || context();
     v.gain.gain.cancelScheduledValues(c.currentTime);
-    v.gain.gain.setTargetAtTime(0, c.currentTime, 0.12);
-    setTimeout(function () { try { v.osc.stop(); v.osc2.stop(); } catch (e) { /* already stopped */ } }, 500);
+    v.gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.02); // snap off on release, like a toggle
+    setTimeout(function () { try { v.osc.stop(); v.osc2.stop(); } catch (e) { /* already stopped */ } }, 60);
   }
 
   document.addEventListener('pointerdown', function (e) {
