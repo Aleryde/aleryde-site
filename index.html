@@ -384,7 +384,7 @@ body{
 .ap-rel{margin:0 0 6px; font-weight:400; font-family:var(--font-display); font-size:var(--text-xs); color:var(--color-ink);}
 @media (prefers-reduced-motion:reduce){ .ap-cover:hover{transform:none;} }
 .mx-top{display:flex; align-items:center; justify-content:flex-end; gap:3px;}
-.mx-cta{margin:0 0 var(--space-xs); font-weight:400; font-family:var(--font-display); font-size:var(--text-sm); line-height:1.4; letter-spacing:.1em; color:var(--color-accent); text-align:center; text-wrap:balance;}
+.mx-cta{display:block; margin:0 0 var(--space-xs); font-weight:400; font-family:var(--font-display); font-size:var(--text-sm); line-height:1.4; letter-spacing:.1em; color:var(--color-accent); text-align:center; text-wrap:balance; background:none; border:0; appearance:none; min-height:44px;}
 .mx-auto{flex:none; width:auto; padding:0 8px;}
 .mx-master{flex:1; min-width:0; display:flex; align-items:center; gap:4px; font-family:var(--font-body); font-size:calc(8px * var(--fs)); color:var(--color-muted);}
 .mx-master .mx-key{flex:none; width:26px;}
@@ -425,6 +425,31 @@ body{
   .mx-top{flex-wrap:wrap; row-gap:6px;}
   .mx-master{flex-basis:100%; order:1;}
   .mx-eq{display:block;}
+}
+@media (max-width:55.99rem){
+  /* collapsed by default: only the "make your sequence" button shows, so the
+     mixer no longer fights the covers/pads for space or scroll on a phone */
+  .mx{position:static; max-height:none; overflow:visible; background:transparent; border-top:0; box-shadow:none; padding:var(--space-xs) 0;}
+  .mx > *{display:none;}
+  .mx > .mx-cta{display:block;}
+  .mx-cta{width:100%; border:1px solid var(--color-accent-rule); border-radius:6px; background:var(--color-control); padding:10px 14px; cursor:pointer; margin:0;}
+  .mx-cta::after{content:' ▸'; color:var(--color-muted);}
+  .mx.is-full .mx-cta::after{content:' ▾';}
+  /* open: its own full-screen page, one scroll region, with a track tray to pick from */
+  .mx.is-full{position:fixed; inset:0; z-index:20; height:100dvh; max-height:100dvh; margin:0; overflow-y:auto; background:var(--void);
+    padding:calc(16px + env(safe-area-inset-top,0px)) var(--space-md) calc(16px + env(safe-area-inset-bottom,0px));}
+  .mx.is-full > *{display:block;}
+  .mx.is-full .mx-cta{position:sticky; top:0; z-index:1; margin-bottom:10px;}
+  .mx-tray{display:none;}
+  .mx.is-full .mx-tray{display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--color-rule);}
+  .mx-chip{flex:none; max-width:40vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:8px 12px; border:1px solid var(--color-rule); border-radius:999px; background:var(--color-control); color:var(--color-ink-2); font-family:var(--font-body); font-size:calc(8px * var(--fs));}
+  .mx-chip.is-on{border-color:var(--color-accent); color:var(--color-accent);}
+  /* full-screen gives room back: controls no longer need to be this cramped */
+  .mx.is-full .mx-key{height:40px; font-size:calc(11px * var(--fs));}
+  .mx.is-full .mx-info, .mx.is-full .mx-fader{font-size:calc(10px * var(--fs));}
+  .mx.is-full .mx-head{font-size:calc(11px * var(--fs));}
+  .mx.is-full .mx-decks{gap:var(--space-sm);}
+  body.mx-lock{overflow:hidden;}
 }
 .ap-also{display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-xs) var(--space-md); padding-top:var(--space-xs);}
 .ap-link{font-family:var(--font-display); font-size:var(--text-xs); color:var(--color-ink); text-decoration:none; padding:var(--space-2xs) 0; border-bottom:1px solid var(--color-accent-rule); transition:color .2s, border-color .2s;}
