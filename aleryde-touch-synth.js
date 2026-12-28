@@ -107,8 +107,8 @@
     if (!Object.keys(voices).length) document.documentElement.style.touchAction = ''; // hand panning back
     var c = ctx || context();
     v.gain.gain.cancelScheduledValues(c.currentTime);
-    v.gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.02); // snap off on release, like a toggle
-    setTimeout(function () { try { v.osc.stop(); v.osc2.stop(); } catch (e) { /* already stopped */ } }, 60);
+    v.gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.07); // still a clean cut, but 20ms clicked on some phones
+    setTimeout(function () { try { v.osc.stop(); v.osc2.stop(); } catch (e) { /* already stopped */ } }, 110);
   }
 
   document.addEventListener('pointerdown', function (e) {
