@@ -9,7 +9,7 @@
 
   // a minor-pentatonic-ish scale across two octaves, low enough to stay a
   // background texture rather than a lead line
-  var NOTES = [130.81, 155.56, 174.61, 196.0, 233.08, 261.63, 311.13, 349.23, 392.0, 466.16];
+  var NOTES = [261.63, 311.13, 349.23, 392.0, 466.16, 523.25, 622.25, 698.46, 784.0, 932.33]; // one octave (12 semitones) up
 
   var ctx = null, master = null, reverbSend = null, noiseBuffer = null, voices = {};
   function context() {
