@@ -11,15 +11,26 @@
   // background texture rather than a lead line
   var NOTES = [130.81, 155.56, 174.61, 196.0, 233.08, 261.63, 311.13, 349.23, 392.0, 466.16];
 
-  var ctx = null, master = null, reverbSend = null, voices = {};
+  var ctx = null, master = null, reverbSend = null, noiseBuffer = null, voices = {};
   function context() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       master = ctx.createGain(); master.gain.value = 0.07; master.connect(ctx.destination);
       reverbSend = buildReverb(ctx, master);
+      noiseBuffer = buildNoise(ctx);
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
+  }
+
+  // Shared white-noise source material (one 2s buffer, looped per voice --
+  // cheap, and avoids generating fresh random data on every touch).
+  function buildNoise(c) {
+    var len = c.sampleRate * 2;
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
   }
 
   // A small, cheap diffuse tail (no impulse-response file to load): a few
@@ -74,15 +85,27 @@
     var filt = c.createBiquadFilter(); filt.type = 'lowpass'; filt.Q.value = 0.7;
     var gain = c.createGain(); gain.gain.value = 0;
     osc.connect(filt); osc2.connect(filt); filt.connect(gain);
+    // a second voice, under the tone: filtered white noise, mixed in quiet
+    // and sharing the tone's own envelope/filter-send/reverb-send, for a
+    // thin breath-of-wind texture that rises and falls exactly with the note
+    var noise = c.createBufferSource(); noise.buffer = noiseBuffer; noise.loop = true;
+    var noiseFilt = c.createBiquadFilter(); noiseFilt.type = 'bandpass'; noiseFilt.Q.value = 0.6;
+    var noiseLevel = c.createGain(); noiseLevel.gain.value = 0.12; // subtle -- a thread, not a layer
+    noise.connect(noiseFilt); noiseFilt.connect(noiseLevel); noiseLevel.connect(gain);
     gain.connect(master);
     gain.connect(reverbSend); // feeds the tail; keeps ringing after the dry note cuts off
     var freq = noteAt(y);
     osc.frequency.setValueAtTime(freq, c.currentTime);
     osc2.frequency.setValueAtTime(freq, c.currentTime);
     filt.frequency.setValueAtTime(400 + (x / (window.innerWidth || 1)) * 2600, c.currentTime);
-    gain.gain.linearRampToValueAtTime(1, c.currentTime + 0.015); // precise attack, not a slow fade-in
-    osc.start(); osc2.start();
-    voices[id] = { osc: osc, osc2: osc2, filt: filt, gain: gain };
+    noiseFilt.frequency.setValueAtTime(400 + (x / (window.innerWidth || 1)) * 2600, c.currentTime);
+    // setTargetAtTime (an asymptotic curve) instead of a linear ramp: a
+    // linear ramp has a sharp corner where it meets the held value, which
+    // clicked on some phones, especially when a new touch retriggers this
+    // while the previous voice's own ramp was still underway
+    gain.gain.setTargetAtTime(1, c.currentTime, 0.008); // precise attack, not a slow fade-in, no corner
+    osc.start(); osc2.start(); noise.start();
+    voices[id] = { osc: osc, osc2: osc2, noise: noise, filt: filt, noiseFilt: noiseFilt, gain: gain };
     // hard backstop: if a pointerup/pointercancel never arrives at all for
     // this id (the dropped-touch case above), this guarantees the voice
     // still dies on its own instead of resonating until the next touch
@@ -97,6 +120,7 @@
     v.osc.frequency.setTargetAtTime(freq, c.currentTime, 0.05);
     v.osc2.frequency.setTargetAtTime(freq, c.currentTime, 0.05);
     v.filt.frequency.setTargetAtTime(400 + (x / (window.innerWidth || 1)) * 2600, c.currentTime, 0.08);
+    v.noiseFilt.frequency.setTargetAtTime(400 + (x / (window.innerWidth || 1)) * 2600, c.currentTime, 0.08);
   }
 
   function stop(id) {
@@ -107,8 +131,10 @@
     if (!Object.keys(voices).length) document.documentElement.style.touchAction = ''; // hand panning back
     var c = ctx || context();
     v.gain.gain.cancelScheduledValues(c.currentTime);
-    v.gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.07); // still a clean cut, but 20ms clicked on some phones
-    setTimeout(function () { try { v.osc.stop(); v.osc2.stop(); } catch (e) { /* already stopped */ } }, 110);
+    v.gain.gain.setTargetAtTime(0, c.currentTime, 0.025); // same asymptotic curve, no corner on the way down either
+    setTimeout(function () {
+      try { v.osc.stop(); v.osc2.stop(); v.noise.stop(); } catch (e) { /* already stopped */ }
+    }, 160);
   }
 
   document.addEventListener('pointerdown', function (e) {
