@@ -7,13 +7,15 @@
       all: 'Tutto', A: 'ALERYDE', R: 'Remix', S: 'Soulectrique', H: 'Sound Heritage', D: 'DJ set',
       start: 'Avvia il player', preview: 'Anteprima nuova uscita', full: 'Versione completa in alta qualità su YouTube', pp: 'Play / pausa', seek: 'Posizione nel brano', pick: 'Scegli un brano', prev: 'Brano precedente', next: 'Brano successivo',
       count: function (n) { return n + (n === 1 ? ' brano' : ' brani'); },
-      more: 'more', less: 'less', mic: 'Reagisci al suono (microfono)', micOn: 'Microfono attivo', micDenied: 'Microfono non disponibile', also: 'Ascolta anche su', filters: 'Filtra per tipo', list: 'Elenco dei brani'
+      more: 'more', less: 'less', mic: 'Reagisci al suono (microfono)', micOn: 'Microfono attivo', micDenied: 'Microfono non disponibile', also: 'Ascolta anche su', filters: 'Filtra per tipo', list: 'Elenco dei brani',
+      mixer: 'Crea la tua sequenza nel mixer'
     },
     en: {
       all: 'All', A: 'ALERYDE', R: 'Remixes', S: 'Soulectrique', H: 'Sound Heritage', D: 'DJ sets',
       start: 'Start the player', preview: 'New release preview', full: 'Full high-quality version on YouTube', pp: 'Play / pause', seek: 'Position in the track', pick: 'Pick a track', prev: 'Previous track', next: 'Next track',
       count: function (n) { return n + (n === 1 ? ' track' : ' tracks'); },
-      more: 'more', less: 'less', mic: 'React to sound (microphone)', micOn: 'Microphone on', micDenied: 'Microphone unavailable', also: 'Also listen on', filters: 'Filter by type', list: 'Track list'
+      more: 'more', less: 'less', mic: 'React to sound (microphone)', micOn: 'Microphone on', micDenied: 'Microphone unavailable', also: 'Also listen on', filters: 'Filter by type', list: 'Track list',
+      mixer: 'Make your sequence in the mixer'
     }
   };
   var LINKS = [
@@ -124,6 +126,16 @@
     var prev = button('ap-step', t.prev, PREV), pp = button('ap-step ap-pp', t.pp, PLAY), next = button('ap-step', t.next, NEXT);
     bar.appendChild(prev); bar.appendChild(pp); bar.appendChild(next);
 
+    // an early, visible way to the mixer -- without it, it is only found after
+    // scrolling past every release cover, since it sits last in the DOM
+    var mixerHint = button('ap-mixer-hint', t.mixer, '◇ ' + t.mixer);
+    mixerHint.addEventListener('click', function () {
+      if (!s.mixer) return;
+      s.mixer.el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      var cta = s.mixer.el.querySelector('.mx-cta');
+      if (cta && window.matchMedia('(max-width:55.99rem)').matches && cta.getAttribute('aria-expanded') !== 'true') cta.click();
+    });
+
     var covers = {}, panels = {}, openKey = null;
     // only the first releases show until the visitor asks for all of them
     var FIRST_COVERS = 12, extra = {}, allShown = false, moreKey = null;
@@ -232,7 +244,7 @@
       var soon = el('a', 'ap-link', t.preview); soon.href = PREVIEW_URL; soon.target = '_blank'; soon.rel = 'noopener noreferrer';
       also.appendChild(soon);
     }
-    [stage, nowTitle, seek, bar, work].concat(also.childNodes.length ? [also] : []).forEach(function (n) { wrap.appendChild(n); });
+    [stage, nowTitle, seek, bar, mixerHint, work].concat(also.childNodes.length ? [also] : []).forEach(function (n) { wrap.appendChild(n); });
     root.appendChild(wrap);
 
     // each pad shows the deck it is loaded on
