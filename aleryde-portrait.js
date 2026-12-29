@@ -248,11 +248,12 @@
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'ALERYDE');
     holder.appendChild(canvas); body.insertBefore(holder, body.firstChild);
     var ctx = canvas.getContext('2d'), img = new Image(), progress = 0, start = 0;
-    var pts = [], tris = [], triDelay = [];
+    var pts = [], tris = [], triDelay = [], dpr = 1;
     var me = active = { holder: holder, raf: 0, timer: 0, resize: null };
 
     function fit() {
       var h = holder.clientHeight, w = holder.clientWidth, d = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = d;
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
       canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
     }
@@ -273,6 +274,17 @@
         var a = Math.max(0, Math.min(1, (progress - d) / TRI_FADE));
         if (!a) return;
         var p0 = at(t[0]), p1 = at(t[1]), p2 = at(t[2]);
+        // nudge each corner outward from the triangle's own centre by a
+        // small fixed amount so neighbouring triangles overlap by a hair
+        // instead of leaving an anti-aliased seam (visible as thin dark
+        // lines/dots between pieces, especially in the small hair triangles)
+        var cx = (p0[0] + p1[0] + p2[0]) / 3, cy = (p0[1] + p1[1] + p2[1]) / 3;
+        var pad = 0.75 * dpr;
+        function out(p) {
+          var dx = p[0] - cx, dy = p[1] - cy, len = Math.hypot(dx, dy) || 1;
+          return [p[0] + (dx / len) * pad, p[1] + (dy / len) * pad];
+        }
+        p0 = out(p0); p1 = out(p1); p2 = out(p2);
         ctx.save();
         ctx.globalAlpha = a;
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
