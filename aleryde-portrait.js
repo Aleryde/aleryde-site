@@ -4,7 +4,9 @@
 // the lines of light and the little points switch on around it. It holds for
 // a second, then dims behind the text and stays there.
 (function () {
-  var SRC = 'aleryde-volto.png';
+  // cache-busted: same filename each time this image is retouched, so a
+  // plain URL risks a stale cached copy in the browser or CDN
+  var SRC = 'aleryde-volto.png?v=20261229c';
   var PROBE_W = 220;
   var BUILD_MS = 9500, HOLD_MS = 1000;
   var STAGGER_SPAN = 0.74;  // share of the build across which triangles start fading in
