@@ -467,7 +467,11 @@ body{
 .modal-open{overflow:hidden;}
 /* an open page keeps the landscape, without the home's figure and labels */
 .stage, .lang-switch, .contact, .credit, .socials{transition:opacity .35s ease;}
-.modal-open .stage, .modal-open .lang-switch, .modal-open .contact, .modal-open .credit, .modal-open .socials{opacity:0; pointer-events:none;}
+.modal-open .stage, .modal-open .contact, .modal-open .credit, .modal-open .socials{opacity:0; pointer-events:none;}
+/* the language switch stays live over an open topic -- moved to the
+   opposite corner so it doesn't sit under the panel's own close button,
+   and raised above the modal so it stays clickable */
+.modal-open .lang-switch{left:max(16px, env(safe-area-inset-left,0px)); right:auto; z-index:45;}
 </style>
 </head>
 <body>
@@ -765,10 +769,24 @@ body{
   var topicBackdrop = document.getElementById('topicBackdrop');
   var figureNodes = document.querySelectorAll('.figure-node');
 
+  // Translates one element in place: caches the Italian markup already
+  // sitting in it (once, the first time) before switching to English, and
+  // restores it on the way back. Shared by the page-level language toggle
+  // (setLang, below) and by a topic modal's content, which is cloned fresh
+  // from its <template> on every open and translated the same way -- so
+  // the same element, wherever it lives, behaves identically either way.
+  function applyLangToEl(el, lang){
+    if(el.__typeTimer){ clearInterval(el.__typeTimer); el.__typeTimer = null; el.classList.remove('typing'); if(el.__fullHTML !== undefined){ el.innerHTML = el.__fullHTML; } }
+    if(lang === 'en'){
+      if(el.dataset.it === undefined){ el.dataset.it = el.innerHTML; }
+      el.innerHTML = el.dataset.en;
+    } else if(el.dataset.it !== undefined){
+      el.innerHTML = el.dataset.it;
+    }
+  }
+
   function applyLangToFragment(root, lang){
-    root.querySelectorAll('[data-en]').forEach(function(el){
-      if(lang === 'en'){ el.innerHTML = el.dataset.en; }
-    });
+    root.querySelectorAll('[data-en]').forEach(function(el){ applyLangToEl(el, lang); });
   }
 
   function stopModalTyping(){
@@ -866,21 +884,16 @@ body{
   // first time we switch away from it, then restored on the way back.
   // "The Metasymbol" under the wordmark is intentionally NOT part of this
   // — it stays in English regardless of language, per design.
+  // Queried fresh on every call (not cached once at load) so it also
+  // reaches whatever a topic modal has cloned in since: switching language
+  // while The Metasymbol / The Human Interface / The Audio Elements is
+  // already open updates that open panel too, not just the page behind it.
   var langSwitch = document.getElementById('langSwitch');
-  var langNodes = document.querySelectorAll('[data-en]');
   var LANG_KEY = 'aleryde-lang';
 
   function setLang(lang){
     currentLang = lang;
-    langNodes.forEach(function(el){
-      if(el.__typeTimer){ clearInterval(el.__typeTimer); el.__typeTimer = null; el.classList.remove('typing'); if(el.__fullHTML !== undefined){ el.innerHTML = el.__fullHTML; } }
-      if(lang === 'en'){
-        if(el.dataset.it === undefined){ el.dataset.it = el.innerHTML; }
-        el.innerHTML = el.dataset.en;
-      } else if(el.dataset.it !== undefined){
-        el.innerHTML = el.dataset.it;
-      }
-    });
+    document.querySelectorAll('[data-en]').forEach(function(el){ applyLangToEl(el, lang); });
     if(replayBtn){
       var t = lang === 'en' ? replayBtn.dataset.enTitle : replayBtn.dataset.itTitle;
       if(t){ replayBtn.setAttribute('title', t); replayBtn.setAttribute('aria-label', t); }
