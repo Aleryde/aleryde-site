@@ -153,6 +153,22 @@
       stop(e.pointerId);
     }, { passive: true });
   });
+  // Playing downwards must not reload the page: with nothing above to scroll
+  // to, the browser reads a downward drag as pull-to-refresh. The CSS
+  // overscroll-behavior covers most browsers; cancelling the touchmove covers
+  // the rest (older iOS), and needs a non-passive listener. Real scrolling
+  // (landscape, topic modals) and two-finger zoom are left alone.
+  var startY = null;
+  document.addEventListener('touchstart', function (e) {
+    startY = e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (startY === null || e.touches.length !== 1 || !e.cancelable || modalOpen()) return;
+    var page = document.scrollingElement || document.documentElement;
+    var scrollable = page.scrollHeight - page.clientHeight > 1;
+    var pullingDown = e.touches[0].clientY > startY && page.scrollTop <= 0;
+    if (!scrollable || pullingDown) e.preventDefault();
+  }, { passive: false });
   // belt and braces: if a topic opens while a finger is already down, cut it
   document.addEventListener('visibilitychange', function () { if (document.hidden) Object.keys(voices).forEach(stop); });
 })();
