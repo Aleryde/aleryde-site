@@ -1,14 +1,15 @@
 // Two decks, A and B, laid out like a DJ console: load the selected track,
 // play, sync to the master tempo, nudge the tempo by hand, jump to the start or
-// the end, loop 4/8/16 bars or the whole track, volume,
+// the end, loop 4/8/16/32 beats, volume,
 // three-band EQ, a crossfader and an auto mix of the Club Intruder set.
-// Tempo comes from aleryde-bpm.js; bars are counted in 4/4.
+// Tempo comes from aleryde-bpm.js; loops are counted in beats (one kick
+// each in 4/4), as on Traktor; the auto mix counts in bars.
 (function () {
   var TEXT = {
-    it: { slower: 'Rallenta finché tieni premuto', faster: 'Accelera finché tieni premuto', first: 'Torna all’inizio', last: 'Vai alla fine', title: 'Crea la tua sequenza', auto: 'Auto Mix', master: 'Master BPM', down: 'Master più lento', up: 'Master più veloce', all: 'Loop di tutta la traccia', load: 'Load', sync: 'Sync', empty: 'scegli un pad, poi Load', loading: 'carico…', no: 'brano non disponibile per il mixer', play: 'Play', stop: 'Pausa', bars: ' battute in loop', vol: 'Volume', x: 'Crossfader', hi: 'Alti', mid: 'Medi', low: 'Bassi' },
-    en: { slower: 'Slow down while held', faster: 'Speed up while held', first: 'Back to the start', last: 'Jump to the end', title: 'Make your sequence', auto: 'Auto Mix', master: 'Master BPM', down: 'Master tempo down', up: 'Master tempo up', all: 'Loop the whole track', load: 'Load', sync: 'Sync', empty: 'pick a pad, then Load', loading: 'loading…', no: 'track not available in the mixer', play: 'Play', stop: 'Pause', bars: '-bar loop', vol: 'Volume', x: 'Crossfader', hi: 'High', mid: 'Mid', low: 'Low' }
+    it: { slower: 'Rallenta finché tieni premuto', faster: 'Accelera finché tieni premuto', first: 'Torna all’inizio', last: 'Vai alla fine', title: 'Crea la tua sequenza', auto: 'Auto Mix', master: 'Master BPM', down: 'Master più lento', up: 'Master più veloce', load: 'Load', sync: 'Sync', empty: 'scegli un pad, poi Load', loading: 'carico…', no: 'brano non disponibile per il mixer', play: 'Play', stop: 'Pausa', beats: ' battiti in loop', vol: 'Volume', x: 'Crossfader', hi: 'Alti', mid: 'Medi', low: 'Bassi' },
+    en: { slower: 'Slow down while held', faster: 'Speed up while held', first: 'Back to the start', last: 'Jump to the end', title: 'Make your sequence', auto: 'Auto Mix', master: 'Master BPM', down: 'Master tempo down', up: 'Master tempo up', load: 'Load', sync: 'Sync', empty: 'pick a pad, then Load', loading: 'loading…', no: 'track not available in the mixer', play: 'Play', stop: 'Pause', beats: '-beat loop', vol: 'Volume', x: 'Crossfader', hi: 'High', mid: 'Mid', low: 'Low' }
   };
-  var BARS = [4, 8, 16, 0]; // 0 loops the whole track
+  var LOOPS = [4, 8, 16, 32]; // beats
   var MIX_BARS = 8;         // length of an auto mix transition
   // tempo nudge, like a finger on the platter: it starts light, grows while the
   // key is held, and lets go of the tempo as soon as the key is released
@@ -155,8 +156,8 @@
       lastKey.addEventListener('click', function () { stopAuto(); jump(deck, 1); draw(); });
       hold(slowKey, deck, -1); hold(fastKey, deck, 1);
       [firstKey, slowKey, fastKey, lastKey].forEach(function (b) { moves.appendChild(b); });
-      var barKeys = BARS.map(function (n) {
-        var b = button('mx-key', n ? String(n) : '∞', name + ': ' + (n ? n + t.bars : t.all));
+      var barKeys = LOOPS.map(function (n) {
+        var b = button('mx-key', String(n), name + ': ' + n + t.beats);
         b.addEventListener('click', function () { stopAuto(); setLoop(deck, n); draw(); });
         loops.appendChild(b);
         return b;
@@ -194,8 +195,8 @@
         playKey.setAttribute('aria-label', name + ': ' + (deck.source ? t.stop : t.play));
         syncKey.classList.toggle('is-on', deck.sync); syncKey.setAttribute('aria-pressed', deck.sync ? 'true' : 'false');
         barKeys.forEach(function (b, i) {
-          var on = !!deck.loop && deck.loop.bars === BARS[i];
-          b.disabled = !deck.buffer || (!on && !fits(deck, BARS[i]));
+          var on = !!deck.loop && deck.loop.beats === LOOPS[i];
+          b.disabled = !deck.buffer || (!on && !fits(deck, LOOPS[i]));
           b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         playKey.disabled = firstKey.disabled = lastKey.disabled = !deck.buffer;
@@ -344,7 +345,7 @@
       }
       if (running && deck.other.source) to = at + Math.ceil((to - at) / beat - 1e-6) * beat;
       halt(deck);
-      if (deck.loop && deck.loop.bars) deck.loop = null; // a bar loop would hold it back
+      deck.loop = null; // a loop would hold it back
       deck.pos = Math.max(0, Math.min(to, deck.buffer.duration - 0.05));
       if (running) start(deck);
     }
@@ -384,31 +385,29 @@
       if (deck.buffer) align(deck);
     }
 
-    // samples without a tempo of their own are cut in bars of the master tempo
+    // samples without a tempo of their own are cut in beats of the master tempo
     function grid(deck) {
       var info = tempo(deck.track.id);
       return info ? { beat: 60 / info[0], first: info[1], timed: true } : { beat: 60 / master, first: 0, timed: false };
     }
-    function fits(deck, bars) {
+    function fits(deck, beats) {
       if (!deck.buffer) return false;
-      if (!bars) return true;
       var g = grid(deck);
-      return g.first + bars * 4 * g.beat <= deck.buffer.duration;
+      return g.first + beats * g.beat <= deck.buffer.duration;
     }
-    function setLoop(deck, bars) {
+    function setLoop(deck, beats) {
       if (!deck.buffer) return;
       var at = position(deck), running = !!deck.source, loop = null;
       // pressing the lit key again lets the track run on
-      if (!deck.loop || deck.loop.bars !== bars) {
-        if (!bars) loop = { bars: 0, start: 0, end: deck.buffer.duration };
-        else if (fits(deck, bars)) {
-          var g = grid(deck), length = bars * 4 * g.beat, from;
-          if (deck.loop && deck.loop.bars) from = deck.loop.start;
+      if (!deck.loop || deck.loop.beats !== beats) {
+        if (fits(deck, beats)) {
+          var g = grid(deck), length = beats * g.beat, from;
+          if (deck.loop) from = deck.loop.start;
           else from = g.timed ? g.first + Math.floor((at - g.first) / g.beat + 0.25) * g.beat : at;
           var last = deck.buffer.duration - length;
           if (from > last) from = g.timed ? g.first + Math.floor((last - g.first) / g.beat) * g.beat : last;
           from = Math.max(g.first, from);
-          loop = { bars: bars, start: from, end: from + length };
+          loop = { beats: beats, start: from, end: from + length };
           if (at >= loop.end || at < loop.start) at = loop.start;
         } else return;
       }
@@ -439,7 +438,7 @@
       var lead = decks.filter(function (d) { return d.source && tempo(d.track.id); })[0];
       auto = { done: [], lead: lead || decks[0], fade: null, ready: false, timer: 0 };
       var run = auto;
-      decks.forEach(function (d) { if (d.loop) setLoop(d, d.loop.bars); });
+      decks.forEach(function (d) { if (d.loop) setLoop(d, d.loop.beats); });
       if (lead) {
         if (!masterSet) setMaster(tempo(lead.track.id)[0] * lead.rate, false);
         lead.sync = true; align(lead);
