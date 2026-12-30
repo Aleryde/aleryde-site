@@ -33,9 +33,9 @@
 :root{
   --fs:1;
   --void:#050507;
-  --nebula-a:#14305f;
+  --nebula-a:#1f5cc0;
   --nebula-b:#1fd673;
-  --nebula-c:#6b2fb3;
+  --nebula-c:#0e86b8;
   --glow:#ffb347;
   --color-paper:var(--void);
   --color-paper-2:rgb(6 8 12 / .96);
@@ -90,9 +90,9 @@ body{
 /* ---------- cosmic field (no particles: drifting fog + rays) ---------- */
 .cosmos{position:fixed; inset:0; z-index:0; background:var(--void); overflow:hidden;}
 .fog{position:absolute; border-radius:50%; filter:blur(90px); mix-blend-mode:screen; will-change:transform;}
-.fog.a{width:70vmax; height:70vmax; left:-20vmax; top:-18vmax; background:radial-gradient(circle, var(--nebula-a), transparent 65%); opacity:.38; animation:drift1 46s ease-in-out infinite;}
-.fog.b{width:60vmax; height:60vmax; right:-16vmax; bottom:-20vmax; background:radial-gradient(circle, var(--nebula-c), transparent 65%); opacity:.28; animation:drift2 54s ease-in-out infinite;}
-.fog.c{width:46vmax; height:46vmax; left:50%; top:38%; transform:translate(-50%,-50%); background:radial-gradient(circle, var(--nebula-b), transparent 68%); opacity:.08; animation:drift3 60s ease-in-out infinite;}
+.fog.a{width:70vmax; height:70vmax; left:-20vmax; top:-18vmax; background:radial-gradient(circle, var(--nebula-a), transparent 65%); opacity:.62; animation:drift1 46s ease-in-out infinite;}
+.fog.b{width:60vmax; height:60vmax; right:-16vmax; bottom:-20vmax; background:radial-gradient(circle, var(--nebula-c), transparent 65%); opacity:.46; animation:drift2 54s ease-in-out infinite;}
+.fog.c{width:46vmax; height:46vmax; left:50%; top:38%; transform:translate(-50%,-50%); background:radial-gradient(circle, var(--nebula-b), transparent 68%); opacity:.1; animation:drift3 60s ease-in-out infinite;}
 /* darkens the middle of the scene — behind where the Daimon sits — so the
    glow has something recessed to pop against, instead of competing haze. */
 .center-vignette{position:absolute; inset:0; pointer-events:none;
@@ -110,7 +110,7 @@ body{
 
 /* ---------- plexus video backdrop (real footage, recolored) ---------- */
 .plexus-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-  opacity:.6; mix-blend-mode:screen;}
+  opacity:.74; mix-blend-mode:screen;}
 
 .stars{position:absolute; inset:0; opacity:.5;
   background-image:
@@ -180,8 +180,8 @@ body{
 /* on the recentered video the Daimon's bbox center sits at ~50.5% of the
    relic — essentially dead center — so only the wordmark's own "Y"
    offset (64.3% of its width) needs correcting for. */
-.wordmark-pos{position:absolute; z-index:3; pointer-events:none; left:50%; top:0; width:min(70vw, 380px);
-  transform:translateX(calc(-50% - 0.143 * min(70vw, 380px) + 0.03 * min(70vw, 380px)));}
+.wordmark-pos{position:absolute; z-index:3; pointer-events:none; left:50%; top:0; --wm:min(70vw, 380px); width:var(--wm);
+  transform:translateX(calc(-50% - 0.143 * var(--wm) + 0.03 * var(--wm)));}
 .wordmark-wrap{margin-top:var(--space-xs); transition:opacity 1.4s ease .8s, transform 1.4s ease .8s;}
 .js .wordmark-wrap{opacity:0; transform:translateY(16px);}
 .js .wordmark-wrap.in{opacity:1; transform:translateY(0);}
@@ -198,7 +198,7 @@ body{
   -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
   filter:drop-shadow(0 0 16px var(--color-accent-glow));}
 .baseline{display:none; font-family:var(--font-display); font-size:clamp(calc(13px * var(--fs)),2.6vw,calc(15px * var(--fs))); color:var(--color-muted); margin-top:var(--space-md);
-  transform:translateX(calc(0.143 * min(70vw, 380px))); min-height:1.2em;}
+  transform:translateX(calc(0.143 * var(--wm))); min-height:1.2em;}
 .typing::after{content:''; display:inline-block; width:.5em; height:1em; margin-left:2px; vertical-align:-2px;
   background:var(--color-muted); animation:caret .8s steps(1) infinite;}
 .topic-modal-body p.typing::after, .hi-gloss.typing::after{background:var(--color-accent); box-shadow:0 0 6px var(--color-accent-glow);}
@@ -250,6 +250,22 @@ body{
   .figure-layer{width:80%;}
   .figure-node.pos-bl .label{transform:translateX(calc(93px - 14vw));}
   .figure-node.pos-br .label{transform:translateX(calc(14vw - 89px));}
+}
+/* desktop: the whole figure (triangle, labels, Daimon, wordmark) 30% larger.
+   On a low window it grows only as far as the height allows, and never drops
+   below its former 880px. The figure reaches further above the Daimon than
+   below it, so the scene moves down to sit centred over the social links. */
+@media (min-width:56rem) and (min-height:34rem){
+  .stage{--relic-w:max(880px, min(110vw, 1144px, (100svh - 125px) * 2.047)); padding:0; overflow:clip;}
+  .relic{width:var(--relic-w); top:calc(var(--relic-w) * .097 - 42px);}
+  .figure-layer{width:59.1%;}
+  .figure-node .label{font-size:calc(var(--text-xs) * .91);}
+  .figure-node .node-handle{width:19px; height:19px;}
+  .wordmark-pos{--wm:494px;}
+  .edges{stroke-width:1.75;}
+  .edges .front .halo{stroke-width:14;}
+  .edges .front .glow{stroke-width:6.5;}
+  .edges .front .core{stroke-width:2.6;}
 }
 
 /* ---------- topic modal (opens on node click) ---------- */
@@ -306,7 +322,7 @@ body{
 /* hosting badge injected by the free plan: hidden on request */
 #nl-badge-frame{display:none !important;}
 .credit{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(20px + env(safe-area-inset-bottom,0px)); z-index:5; margin:0; text-align:center; white-space:nowrap;
-  font-family:var(--font-body); font-size:calc(8px * var(--fs)); line-height:1.15; letter-spacing:.06em; color:var(--color-muted); opacity:.75;}
+  font-family:var(--font-body); font-size:calc(8px * var(--fs)); line-height:1.15; letter-spacing:.06em; color:var(--color-ink-2); opacity:.92;}
 .socials{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(58px + env(safe-area-inset-bottom,0px)); z-index:5; display:flex; gap:6px; white-space:nowrap;}
 .socials a{display:flex; padding:7px; color:var(--color-accent); opacity:.7; transition:opacity .2s, transform .2s;}
 .socials a:hover, .socials a:focus-visible{opacity:1; transform:translateY(-2px);}
@@ -315,7 +331,7 @@ body{
 .credit a:hover, .credit a:focus-visible{color:var(--color-accent);}
 .contact{position:fixed; left:max(16px, env(safe-area-inset-left,0px)); top:calc(16px + env(safe-area-inset-top,0px)); z-index:6;
   display:flex; align-items:center; min-height:44px; padding:0 12px 0 0;
-  font-family:var(--font-body); font-size:calc(10px * var(--fs)); line-height:1.5; letter-spacing:.06em; color:var(--color-muted); opacity:.75;}
+  font-family:var(--font-body); font-size:calc(10px * var(--fs)); line-height:1.5; letter-spacing:.06em; color:var(--color-ink-2); opacity:.92;}
 .contact[hidden]{display:none;}
 .contact:hover, .contact:focus-visible{color:var(--color-accent);}
 .ap{display:flex; flex-direction:column; gap:var(--space-md); margin-top:var(--space-md);}
