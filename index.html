@@ -406,6 +406,9 @@ body{
 .mx-key{height:30px; padding:0; cursor:pointer; background:var(--color-control); border:1px solid var(--color-rule); border-radius:3px; color:var(--color-ink-2); font-family:var(--font-display); font-size:calc(8px * var(--fs));}
 .mx-key.is-on{border-color:var(--color-accent); background:var(--color-accent); color:var(--color-accent-ink);}
 .mx-key:disabled{opacity:.35; cursor:default;}
+.mx-move{display:grid; place-items:center;}
+.mx-move svg{width:14px; height:14px; display:block; pointer-events:none;}
+.mx-hold{touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
 .mx-eq{display:none;}
 .mx.show-eq .mx-eq{display:block;}
 .mx-fader{display:flex; align-items:center; gap:6px; min-height:24px; font-family:var(--font-body); font-size:calc(7px * var(--fs)); color:var(--color-muted);}
@@ -449,6 +452,7 @@ body{
   .mx-chip.is-on{border-color:var(--color-accent); color:var(--color-accent);}
   /* full-screen gives room back: controls no longer need to be this cramped */
   .mx.is-full .mx-key{height:40px; font-size:calc(11px * var(--fs));}
+  .mx.is-full .mx-move svg{width:18px; height:18px;}
   .mx.is-full .mx-info, .mx.is-full .mx-fader{font-size:calc(10px * var(--fs));}
   .mx.is-full .mx-head{font-size:calc(11px * var(--fs));}
   .mx.is-full .mx-decks{gap:var(--space-sm);}
@@ -571,7 +575,7 @@ body{
 <script src="aleryde-sets.js"></script>
 <script src="aleryde-viz.js"></script>
 <script src="aleryde-bpm.js"></script>
-<script src="aleryde-mixer.js"></script>
+<script src="aleryde-mixer.js?v=2"></script>
 <script src="aleryde-player.js?v=3"></script>
 <script src="aleryde-portrait.js"></script>
 <script src="aleryde-touch-synth.js?v=3"></script>
