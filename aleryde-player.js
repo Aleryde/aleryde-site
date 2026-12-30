@@ -24,7 +24,7 @@
     ['YouTube', 'https://www.youtube.com/@aleryde'],
     ['SoundCloud', 'https://soundcloud.com/aleryde'],
     ['Apple Music', 'https://music.apple.com/us/artist/aleryde/260335449'],
-    ['Spotify', 'https://open.spotify.com/artist/5EAT1o36u4WGnNex1PdL06'],
+    ['Spotify', 'https://open.spotify.com/artist/0wvL7mHYGIURePg3IBwjD7'],
     ['Deezer', 'https://www.deezer.com/en/artist/6869641'],
     ['Mixcloud', 'https://www.mixcloud.com/aleryde1/']
   ];
