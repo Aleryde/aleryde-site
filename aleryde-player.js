@@ -25,7 +25,6 @@
     ['SoundCloud', 'https://soundcloud.com/aleryde'],
     ['Apple Music', 'https://music.apple.com/us/artist/aleryde/260335449'],
     ['Spotify', 'https://open.spotify.com/artist/0wvL7mHYGIURePg3IBwjD7'],
-    ['Deezer', 'https://www.deezer.com/en/artist/6869641'],
     ['Mixcloud', 'https://www.mixcloud.com/aleryde1/']
   ];
   // simplified one-colour marks, drawn in the site's cyan (24×24)
@@ -36,7 +35,6 @@
     'SoundCloud': '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M1.700 14v3M4.200 11.500V18M6.700 12V18M9.200 9V18"/><path fill="currentColor" d="M11 7.200c.8-.5 1.7-.7 2.600-.7 2.9 0 5.200 2.1 5.600 4.900.4-.2.900-.3 1.400-.3a3.450 3.450 0 0 1 0 6.900H11z"/>',
     'Apple Music': '<path fill="currentColor" fill-rule="evenodd" d="M6 1.500h12A4.500 4.500 0 0 1 22.500 6v12a4.500 4.500 0 0 1-4.500 4.500H6A4.500 4.500 0 0 1 1.500 18V6A4.500 4.500 0 0 1 6 1.500zM17 5.200 9.200 6.800v8.100a2.600 2.600 0 1 0 1.5 2.3v-7.100l4.8-1v4.3a2.600 2.600 0 1 0 1.500 2.300z"/>',
     'Spotify': '<circle cx="12" cy="12" r="11" fill="currentColor"/><path fill="none" stroke="var(--void)" stroke-linecap="round" stroke-width="2" d="M5.800 8.600c4.300-1.200 8.900-.8 12.400 1.300"/><path fill="none" stroke="var(--void)" stroke-linecap="round" stroke-width="1.700" d="M6.600 12.100c3.500-.9 7.200-.5 10.2 1.200"/><path fill="none" stroke="var(--void)" stroke-linecap="round" stroke-width="1.400" d="M7.300 15.300c2.8-.6 5.600-.3 8 1"/>',
-    'Deezer': '<path fill="currentColor" d="M1 17h4.500v2.5H1zM6.800 17h4.500v2.5H6.8zM6.800 13.500h4.500V16H6.8zM12.700 17h4.500v2.5h-4.500zM12.700 13.500h4.500V16h-4.500zM12.700 10h4.500v2.5h-4.500zM18.500 17H23v2.5h-4.500zM18.500 13.500H23V16h-4.5zM18.500 10H23v2.5h-4.5zM18.500 6.500H23V9h-4.5z"/>',
     'Mixcloud': '<path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" d="M13 17H5.500a3.800 3.800 0 0 1-.4-7.6 5.600 5.600 0 0 1 10.700.2A3.700 3.700 0 0 1 15.500 17M18.500 9.500c1.3 2.200 1.3 5 0 7.200M21.500 8c2 3.100 2 7 0 10.200"/>'
   };
   // the portals sit on the home page, just above the credit line
