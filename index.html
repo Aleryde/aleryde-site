@@ -71,7 +71,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{background:var(--color-paper); height:100%; overflow-x:clip;}
+/* overscroll-behavior-y: no pull-to-refresh when a finger drags down on the touch synth */
+html,body{background:var(--color-paper); height:100%; overflow-x:clip; overscroll-behavior-y:none;}
 :focus-visible{outline:2px solid var(--color-focus); outline-offset:3px;}
 h2{text-wrap:balance;}
 html{scrollbar-color:var(--color-muted) var(--color-paper);}
@@ -573,7 +574,7 @@ body{
 <script src="aleryde-mixer.js"></script>
 <script src="aleryde-player.js"></script>
 <script src="aleryde-portrait.js"></script>
-<script src="aleryde-touch-synth.js?v=2"></script>
+<script src="aleryde-touch-synth.js?v=3"></script>
 <script>
 (function(){
   var canvas = document.getElementById('genesis');
